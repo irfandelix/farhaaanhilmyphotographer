@@ -3,6 +3,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 import { getAdminDb, serializeProjectDoc } from '@/lib/firebaseAdmin';
 import { extractFolderId } from '@/lib/driveUtils';
+import { getStudioBankDefaults } from '@/lib/studioDefaults';
 
 const COLLECTION_NAME = 'projects';
 
@@ -51,27 +52,50 @@ export async function POST(request) {
       );
     }
 
-    const maxSeqSnap = await db
+    const currentYear = new Date().getFullYear();
+    const bankDefaults = await getStudioBankDefaults(db);
+
+    const yearMaxSnap = await db
       .collection(COLLECTION_NAME)
+      .where('invoiceYear', '==', currentYear)
       .orderBy('invoiceSeq', 'desc')
       .limit(1)
-      .get();
+      .get()
+      .catch(() => ({ empty: true, docs: [] }));
 
-    const currentMaxSeq = !maxSeqSnap.empty
-      ? maxSeqSnap.docs[0].data().invoiceSeq || 0
+    let currentMaxSeq = !yearMaxSnap.empty
+      ? yearMaxSnap.docs[0].data().invoiceSeq || 0
       : 0;
 
-    const counterRef = db.collection('counters').doc('invoice');
+    // For 2026 legacy projects created before invoiceYear existed, continue from global max
+    if (currentYear === 2026) {
+      const legacyMaxSnap = await db
+        .collection(COLLECTION_NAME)
+        .orderBy('invoiceSeq', 'desc')
+        .limit(1)
+        .get();
+      if (!legacyMaxSnap.empty) {
+        currentMaxSeq = Math.max(currentMaxSeq, legacyMaxSnap.docs[0].data().invoiceSeq || 0);
+      }
+    }
+
+    const legacyCounterRef = db.collection('counters').doc('invoice');
+    const counterRef = db.collection('counters').doc(`invoice_${currentYear}`);
     const newDocRef = db.collection(COLLECTION_NAME).doc();
 
     const seqNum = await db.runTransaction(async (transaction) => {
       const counterSnap = await transaction.get(counterRef);
-      const lastSeq = counterSnap.exists
-        ? Math.max(counterSnap.data().lastSeq || 0, currentMaxSeq)
-        : currentMaxSeq;
+      let baseSeq = counterSnap.exists ? counterSnap.data().lastSeq || 0 : 0;
+      if (currentYear === 2026 && !counterSnap.exists) {
+        const legacySnap = await transaction.get(legacyCounterRef);
+        if (legacySnap.exists) {
+          baseSeq = Math.max(baseSeq, legacySnap.data().lastSeq || 0);
+        }
+      }
+      const lastSeq = Math.max(baseSeq, currentMaxSeq);
       const nextSeq = lastSeq + 1;
 
-      transaction.set(counterRef, { lastSeq: nextSeq }, { merge: true });
+      transaction.set(counterRef, { lastSeq: nextSeq, year: currentYear }, { merge: true });
       transaction.set(newDocRef, {
         clientName: data.clientName,
         photoType: data.photoType,
@@ -90,6 +114,9 @@ export async function POST(request) {
         paymentStatus: data.paymentStatus || 'Belum Bayar',
         gdriveLink: data.gdriveLink || '',
         gdriveFolderId: folderId,
+        bankName: data.bankName || bankDefaults.bankName,
+        bankAccountNumber: data.bankAccountNumber || bankDefaults.bankAccountNumber,
+        bankAccountHolder: data.bankAccountHolder || bankDefaults.bankAccountHolder,
         selectedPhotos: [],
         isMultiSelector: Boolean(data.isMultiSelector),
         maxSelections: Math.max(0, Math.floor(Number(data.maxSelections || 0))) || 0,
@@ -97,6 +124,7 @@ export async function POST(request) {
         lockedSelectors: [],
         isLocked: false,
         invoiceSeq: nextSeq,
+        invoiceYear: currentYear,
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
       });

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import CustomDatePicker from '@/components/CustomDatePicker';
 import { AlertIcon, LockIcon, RefreshIcon, TargetIcon, TrashIcon, UnlockIcon } from '@/components/Icons';
-import { getProjectById, updatePaymentStatus, updateGDriveLink, updateGDriveEditedLink, updateProjectFinancials, updateGDriveSessions, deleteProject, getProjects, toggleMultiSelector, unlockClientSelection, updateMaxSelections, resetProjectSelections } from '@/lib/projectService';
+import { getProjectById, updatePaymentStatus, updateGDriveLink, updateGDriveEditedLink, updateProjectFinancials, updateGDriveSessions, deleteProject, getProjects, toggleMultiSelector, unlockClientSelection, updateMaxSelections, resetProjectSelections, updateStudioSettings } from '@/lib/projectService';
 
 export default function AdminClientDetail({ params }) {
   const router = useRouter();
@@ -49,6 +49,7 @@ export default function AdminClientDetail({ params }) {
   const [editBankName, setEditBankName] = useState('Bank Syariah Indonesia (BSI)');
   const [editBankAccountNumber, setEditBankAccountNumber] = useState('7198894383');
   const [editBankAccountHolder, setEditBankAccountHolder] = useState('Farhan Hilmy');
+  const [saveAsDefaultBank, setSaveAsDefaultBank] = useState(false);
   const [togglingMulti, setTogglingMulti] = useState(false);
   const [selectorFilter, setSelectorFilter] = useState('all');
   const [maxSelectionsInput, setMaxSelectionsInput] = useState('');
@@ -447,6 +448,15 @@ export default function AdminClientDetail({ params }) {
     } else {
       payload.paymentAmount = editPaymentAmount;
       payload.description = editDescription;
+    }
+
+    if (saveAsDefaultBank) {
+      await updateStudioSettings({
+        bankName: editBankName,
+        bankAccountNumber: editBankAccountNumber,
+        bankAccountHolder: editBankAccountHolder,
+      });
+      setSaveAsDefaultBank(false);
     }
 
     const success = await updateProjectFinancials(id, payload);
@@ -939,6 +949,15 @@ export default function AdminClientDetail({ params }) {
                         />
                       </div>
                     </div>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: 'var(--text-primary)', cursor: 'pointer', marginTop: '4px' }}>
+                      <input
+                        type="checkbox"
+                        checked={saveAsDefaultBank}
+                        onChange={(e) => setSaveAsDefaultBank(e.target.checked)}
+                        style={{ width: '16px', height: '16px', accentColor: 'var(--primary)' }}
+                      />
+                      <span>Simpan juga sebagai rekening default studio</span>
+                    </label>
                   </div>
                 </div>
             ) : (

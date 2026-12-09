@@ -336,7 +336,7 @@ export default function ClientGallery({ params }) {
     setSaved(true);
 
     // Construct WhatsApp URL
-    const waNumber = "6281234567890";
+    const waNumber = "6281327319118";
     const who = isMultiSelector ? `${selectorName} (${project.clientName})` : project.clientName;
     let message = `Hello, I am ${who}!\nI have finished selecting ${photosToSubmit.length} photos to be edited:\n\n`;
     [...photosToSubmit].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).forEach((photo, idx) => {

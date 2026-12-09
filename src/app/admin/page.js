@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Swal from 'sweetalert2';
 import Link from 'next/link';
 import NewClientModal from '@/components/NewClientModal';
 import { CalendarIcon } from '@/components/Icons';
-import { getProjects } from '@/lib/projectService';
+import { getProjects, getStudioSettings, updateStudioSettings } from '@/lib/projectService';
 import { MONTH_NAMES_ID, parseIndonesianDateMs, parseShootDateTime } from '@/lib/dateUtils';
 
 export default function AdminDashboard() {
@@ -13,6 +14,13 @@ export default function AdminDashboard() {
   const [showModal, setShowModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [showBankSettings, setShowBankSettings] = useState(false);
+  const [bankSettings, setBankSettings] = useState({
+    bankName: 'Bank Syariah Indonesia (BSI)',
+    bankAccountNumber: '7198894383',
+    bankAccountHolder: 'Farhan Hilmy',
+  });
+  const [savingBankSettings, setSavingBankSettings] = useState(false);
 
   const sortProjects = (data) => {
     return [...data].sort((a, b) => {
@@ -32,9 +40,10 @@ export default function AdminDashboard() {
   useEffect(() => {
     let active = true;
     async function init() {
-      const data = await getProjects();
+      const [data, settings] = await Promise.all([getProjects(), getStudioSettings()]);
       if (!active) return;
       setProjects(sortProjects(data));
+      if (settings) setBankSettings(settings);
       setLoading(false);
     }
     init();
@@ -105,12 +114,97 @@ export default function AdminDashboard() {
 
   const upcomingProjects = getUpcomingProjects(projects);
 
+  const handleSaveBankSettings = async (e) => {
+    e.preventDefault();
+    setSavingBankSettings(true);
+    const res = await updateStudioSettings(bankSettings);
+    setSavingBankSettings(false);
+    if (res?.success) {
+      if (res.settings) setBankSettings(res.settings);
+      setShowBankSettings(false);
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: 'Rekening default studio disimpan',
+        showConfirmButton: false,
+        timer: 2000,
+      });
+    } else {
+      Swal.fire('Gagal', res?.error || 'Tidak dapat menyimpan rekening default.', 'error');
+    }
+  };
+
   return (
     <main style={{ padding: '20px 16px', maxWidth: '1000px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)', fontWeight: '700' }}>Dashboard Admin</h1>
-        <button onClick={() => setShowModal(true)} className="btn-primary" style={{ padding: '10px 24px', fontSize: '1rem', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>+ Klien Baru</button>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={() => setShowBankSettings((v) => !v)}
+            className="btn-secondary"
+            style={{ padding: '10px 16px', fontSize: '0.92rem' }}
+          >
+            Rekening Default
+          </button>
+          <button onClick={() => setShowModal(true)} className="btn-primary" style={{ padding: '10px 24px', fontSize: '1rem', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>+ Klien Baru</button>
+        </div>
       </div>
+
+      {showBankSettings && (
+        <form onSubmit={handleSaveBankSettings} className="studio-card" style={{ padding: '18px', marginBottom: '24px', borderColor: 'var(--border-strong)' }}>
+          <div style={{ fontWeight: '700', fontSize: '1rem', color: 'var(--primary)', marginBottom: '4px' }}>
+            Rekening Default Studio
+          </div>
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '14px' }}>
+            Dipakai otomatis untuk setiap project baru dan project lama yang belum mengatur rekening khusus.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '14px' }}>
+            <div>
+              <label className="form-label" htmlFor="default-bank-name">Nama Bank</label>
+              <input
+                id="default-bank-name"
+                type="text"
+                required
+                className="input-field"
+                value={bankSettings.bankName}
+                onChange={(e) => setBankSettings({ ...bankSettings, bankName: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="form-label" htmlFor="default-bank-number">No. Rekening</label>
+              <input
+                id="default-bank-number"
+                type="text"
+                required
+                className="input-field"
+                value={bankSettings.bankAccountNumber}
+                onChange={(e) => setBankSettings({ ...bankSettings, bankAccountNumber: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="form-label" htmlFor="default-bank-holder">Atas Nama (a.n.)</label>
+              <input
+                id="default-bank-holder"
+                type="text"
+                required
+                className="input-field"
+                value={bankSettings.bankAccountHolder}
+                onChange={(e) => setBankSettings({ ...bankSettings, bankAccountHolder: e.target.value })}
+              />
+            </div>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+            <button type="button" className="btn-secondary" onClick={() => setShowBankSettings(false)}>
+              Tutup
+            </button>
+            <button type="submit" className="btn-primary" disabled={savingBankSettings}>
+              {savingBankSettings ? 'Menyimpan...' : 'Simpan Rekening Default'}
+            </button>
+          </div>
+        </form>
+      )}
 
       {!loading && upcomingProjects.length > 0 && (
         <div style={{ marginBottom: '32px', backgroundColor: '#fffbeb', border: '1px solid #fef3c7', borderRadius: '12px', padding: '20px', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}>

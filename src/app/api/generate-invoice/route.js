@@ -34,7 +34,9 @@ export async function GET(request) {
     const sisaTagihan = paymentAmount - dpAmount;
 
     const seq = project.invoiceSeq || 1;
-    const invoiceNumber = `INV-${String(seq).padStart(3, '0')}`;
+    const invoiceNumber = project.invoiceYear
+      ? `INV-${project.invoiceYear}-${String(seq).padStart(3, '0')}`
+      : `INV-${String(seq).padStart(3, '0')}`;
 
     // Siapkan data untuk docxtemplater
     const templateData = {

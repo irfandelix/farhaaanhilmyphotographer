@@ -118,6 +118,31 @@ export async function resetProjectSelections(id, selectorName = null) {
   }
 }
 
+export async function getStudioSettings() {
+  try {
+    const res = await fetch('/api/admin/settings', { cache: 'no-store' });
+    const data = await res.json();
+    return data.success ? data.settings : null;
+  } catch (error) {
+    console.error('Error getting studio settings: ', error);
+    return null;
+  }
+}
+
+export async function updateStudioSettings(settings) {
+  try {
+    const res = await fetch('/api/admin/settings', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(settings),
+    });
+    return await res.json();
+  } catch (error) {
+    console.error('Error updating studio settings: ', error);
+    return { success: false, error: error.message };
+  }
+}
+
 export async function updateGDriveLink(id, link) {
   try {
     const data = await patchAdminProject(id, 'gdriveLink', { link });

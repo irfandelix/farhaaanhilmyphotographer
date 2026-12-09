@@ -4,6 +4,7 @@ import Swal from 'sweetalert2';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { getProjectById } from '@/lib/projectService';
+import { formatInvoiceNumber } from '@/lib/studioDefaults';
 
 export default function InvoiceView({ id }) {
   const [project, setProject] = useState(null);
@@ -80,8 +81,7 @@ export default function InvoiceView({ id }) {
     }
   }
 
-  const seqStr = String(project.invoiceSeq || 1).padStart(3, '0');
-  const invoiceNumber = `INV-${seqStr}`;
+  const invoiceNumber = formatInvoiceNumber(project);
 
   const printInvoice = () => {
     window.print();
