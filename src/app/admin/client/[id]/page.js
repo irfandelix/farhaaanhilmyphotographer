@@ -607,13 +607,16 @@ export default function AdminClientDetail({ params }) {
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '600' }}>Rincian Project & Keuangan</h3>
-              <button 
-                onClick={() => isEditingFinance ? handleSaveFinance() : setIsEditingFinance(true)}
-                className={isEditingFinance ? "btn-primary" : "btn-secondary"}
-                style={{ padding: '6px 12px', fontSize: '0.8rem' }}
-              >
-                {isEditingFinance ? 'Simpan' : 'Edit'}
-              </button>
+              {!isEditingFinance && (
+                <button 
+                  type="button"
+                  onClick={() => setIsEditingFinance(true)}
+                  className="btn-secondary"
+                  style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                >
+                  Edit
+                </button>
+              )}
             </div>
 
             {isEditingFinance ? (
@@ -958,6 +961,25 @@ export default function AdminClientDetail({ params }) {
                       />
                       <span>Simpan juga sebagai rekening default studio</span>
                     </label>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '8px', marginTop: '14px', paddingTop: '14px', borderTop: '1px solid var(--border-color)' }}>
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingFinance(false)}
+                      className="btn-secondary"
+                      style={{ flex: 1 }}
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveFinance}
+                      className="btn-primary"
+                      style={{ flex: 2 }}
+                    >
+                      Simpan
+                    </button>
                   </div>
                 </div>
             ) : (
