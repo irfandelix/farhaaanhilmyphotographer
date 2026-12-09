@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import CustomDatePicker from '@/components/CustomDatePicker';
 import { AlertIcon, LockIcon, RefreshIcon, TargetIcon, TrashIcon, UnlockIcon } from '@/components/Icons';
-import { getProjectById, updatePaymentStatus, updateGDriveLink, updateGDriveEditedLink, updateProjectFinancials, updateGDriveSessions, deleteProject, getProjects, toggleMultiSelector, unlockClientSelection, updateMaxSelections, resetProjectSelections, getStudioSettings, updateStudioSettings } from '@/lib/projectService';
+import { getProjectById, updatePaymentStatus, updateGDriveLink, updateGDriveEditedLink, updateProjectFinancials, updateGDriveSessions, deleteProject, getProjects, toggleMultiSelector, unlockClientSelection, updateMaxSelections, resetProjectSelections, getStudioSettings } from '@/lib/projectService';
 
 export default function AdminClientDetail({ params }) {
   const router = useRouter();
@@ -49,7 +49,6 @@ export default function AdminClientDetail({ params }) {
   const [editBankName, setEditBankName] = useState('Bank Syariah Indonesia (BSI)');
   const [editBankAccountNumber, setEditBankAccountNumber] = useState('7198894383');
   const [editBankAccountHolder, setEditBankAccountHolder] = useState('Farhan Hilmy');
-  const [saveAsDefaultBank, setSaveAsDefaultBank] = useState(false);
   const [studioBankAccounts, setStudioBankAccounts] = useState([]);
   const [togglingMulti, setTogglingMulti] = useState(false);
   const [selectorFilter, setSelectorFilter] = useState('all');
@@ -452,18 +451,6 @@ export default function AdminClientDetail({ params }) {
     } else {
       payload.paymentAmount = editPaymentAmount;
       payload.description = editDescription;
-    }
-
-    if (saveAsDefaultBank) {
-      const settingsRes = await updateStudioSettings({
-        bankName: editBankName,
-        bankAccountNumber: editBankAccountNumber,
-        bankAccountHolder: editBankAccountHolder,
-      });
-      if (settingsRes?.settings?.bankAccounts) {
-        setStudioBankAccounts(settingsRes.settings.bankAccounts);
-      }
-      setSaveAsDefaultBank(false);
     }
 
     const success = await updateProjectFinancials(id, payload);
@@ -923,82 +910,63 @@ export default function AdminClientDetail({ params }) {
                   </button>
 
                   <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px dashed var(--border-strong)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <div style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--primary)' }}>Rekening Pembayaran di Invoice</div>
-                    {studioBankAccounts.length > 0 && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '2px' }}>
-                        {studioBankAccounts.map((acc) => {
-                          const isSelected = acc.bankName === editBankName && acc.bankAccountNumber === editBankAccountNumber;
-                          return (
-                            <button
-                              key={acc.id || `${acc.bankName}-${acc.bankAccountNumber}`}
-                              type="button"
-                              onClick={() => {
-                                setEditBankName(acc.bankName);
-                                setEditBankAccountNumber(acc.bankAccountNumber);
-                                setEditBankAccountHolder(acc.bankAccountHolder);
-                              }}
-                              style={{
-                                padding: '6px 12px',
-                                minHeight: '36px',
-                                borderRadius: '999px',
-                                fontSize: '0.8rem',
-                                fontWeight: '600',
-                                cursor: 'pointer',
-                                border: isSelected ? '1.5px solid var(--primary)' : '1px solid var(--border-strong)',
-                                backgroundColor: isSelected ? 'var(--primary)' : '#ffffff',
-                                color: isSelected ? '#ffffff' : 'var(--text-primary)',
-                              }}
-                            >
-                              {acc.bankName} &bull; {acc.bankAccountNumber}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                    <div>
-                      <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>Nama Bank</label>
-                      <input
-                        type="text"
-                        value={editBankName}
-                        onChange={(e) => setEditBankName(e.target.value)}
-                        className="input-field"
-                        style={{ padding: '8px' }}
-                        placeholder="Cth: Bank Syariah Indonesia (BSI)"
-                      />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--primary)' }}>Pilih Rekening Pembayaran di Invoice</span>
+                      <span style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>Atur daftar di menu Daftar Rekening (Dashboard)</span>
                     </div>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                      <div style={{ flex: '1 1 160px' }}>
-                        <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>No. Rekening</label>
-                        <input
-                          type="text"
-                          value={editBankAccountNumber}
-                          onChange={(e) => setEditBankAccountNumber(e.target.value)}
-                          className="input-field"
-                          style={{ padding: '8px' }}
-                          placeholder="Cth: 7198894383"
-                        />
-                      </div>
-                      <div style={{ flex: '1 1 160px' }}>
-                        <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>Atas Nama (a.n.)</label>
-                        <input
-                          type="text"
-                          value={editBankAccountHolder}
-                          onChange={(e) => setEditBankAccountHolder(e.target.value)}
-                          className="input-field"
-                          style={{ padding: '8px' }}
-                          placeholder="Cth: Farhan Hilmy"
-                        />
-                      </div>
-                    </div>
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: 'var(--text-primary)', cursor: 'pointer', marginTop: '4px' }}>
-                      <input
-                        type="checkbox"
-                        checked={saveAsDefaultBank}
-                        onChange={(e) => setSaveAsDefaultBank(e.target.checked)}
-                        style={{ width: '16px', height: '16px', accentColor: 'var(--primary)' }}
-                      />
-                      <span>Simpan juga sebagai rekening default studio</span>
-                    </label>
+                    {(() => {
+                      const hasCurrent = studioBankAccounts.some(
+                        (acc) => acc.bankName === editBankName && acc.bankAccountNumber === editBankAccountNumber
+                      );
+                      const options = hasCurrent || !editBankAccountNumber
+                        ? studioBankAccounts
+                        : [
+                            ...studioBankAccounts,
+                            {
+                              id: 'current-custom',
+                              bankName: editBankName,
+                              bankAccountNumber: editBankAccountNumber,
+                              bankAccountHolder: editBankAccountHolder,
+                            },
+                          ];
+
+                      return (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '8px' }}>
+                          {options.map((acc) => {
+                            const isSelected = acc.bankName === editBankName && acc.bankAccountNumber === editBankAccountNumber;
+                            return (
+                              <button
+                                key={acc.id || `${acc.bankName}-${acc.bankAccountNumber}`}
+                                type="button"
+                                onClick={() => {
+                                  setEditBankName(acc.bankName);
+                                  setEditBankAccountNumber(acc.bankAccountNumber);
+                                  setEditBankAccountHolder(acc.bankAccountHolder);
+                                }}
+                                style={{
+                                  padding: '10px 12px',
+                                  minHeight: '44px',
+                                  borderRadius: '8px',
+                                  textAlign: 'left',
+                                  cursor: 'pointer',
+                                  border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border-strong)',
+                                  backgroundColor: isSelected ? 'var(--primary)' : '#ffffff',
+                                  color: isSelected ? '#ffffff' : 'var(--text-primary)',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '2px',
+                                }}
+                              >
+                                <span style={{ fontSize: '0.84rem', fontWeight: '700' }}>{acc.bankName}</span>
+                                <span style={{ fontSize: '0.8rem', fontFamily: 'var(--font-mono), monospace', opacity: isSelected ? 0.95 : 0.85 }}>
+                                  {acc.bankAccountNumber} &bull; a.n. {acc.bankAccountHolder}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div style={{ display: 'flex', gap: '8px', marginTop: '14px', paddingTop: '14px', marginBottom: '16px', paddingBottom: '16px', borderTop: '1px solid var(--border-color)', borderBottom: '1px dashed var(--border-strong)' }}>
