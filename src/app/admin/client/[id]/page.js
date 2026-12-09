@@ -46,6 +46,9 @@ export default function AdminClientDetail({ params }) {
   const [editLunasAmount, setEditLunasAmount] = useState('');
   const [editLunasDate, setEditLunasDate] = useState('');
   const [editPaymentScheme, setEditPaymentScheme] = useState('dp');
+  const [editBankName, setEditBankName] = useState('Bank Syariah Indonesia (BSI)');
+  const [editBankAccountNumber, setEditBankAccountNumber] = useState('7198894383');
+  const [editBankAccountHolder, setEditBankAccountHolder] = useState('Farhan Hilmy');
   const [togglingMulti, setTogglingMulti] = useState(false);
   const [selectorFilter, setSelectorFilter] = useState('all');
   const [maxSelectionsInput, setMaxSelectionsInput] = useState('');
@@ -171,6 +174,9 @@ export default function AdminClientDetail({ params }) {
         setStatus(data.paymentStatus);
         setEditItems(data.items || [{ name: 'Paket Jasa Fotografi', qty: 1, price: data.paymentAmount || 0 }]);
         setEditClientName(data.clientName || '');
+        setEditBankName(data.bankName || 'Bank Syariah Indonesia (BSI)');
+        setEditBankAccountNumber(data.bankAccountNumber || '7198894383');
+        setEditBankAccountHolder(data.bankAccountHolder || 'Farhan Hilmy');
         setEditPhotoType(data.photoType || '');
         setEditDpAmount(data.dpAmount || '');
         setEditDpDate(data.dpDate || '');
@@ -429,6 +435,9 @@ export default function AdminClientDetail({ params }) {
       shootDate: formattedDate,
       shootTime: formattedTime,
       additionalSchedules: formattedAdditionalSchedules,
+      bankName: editBankName,
+      bankAccountNumber: editBankAccountNumber,
+      bankAccountHolder: editBankAccountHolder,
       ...(editPaymentScheme === 'lunas' ? { paymentStatus: 'Lunas' } : {})
     };
     
@@ -470,7 +479,10 @@ export default function AdminClientDetail({ params }) {
               shootTime: sch.endTime ? `${sch.startTime} - ${sch.endTime}` : sch.startTime
             };
           }).filter(Boolean),
-          whatsapp: editWhatsapp 
+          whatsapp: editWhatsapp,
+          bankName: editBankName,
+          bankAccountNumber: editBankAccountNumber,
+          bankAccountHolder: editBankAccountHolder
         });
       } else {
         setProject({
@@ -498,7 +510,10 @@ export default function AdminClientDetail({ params }) {
               shootTime: sch.endTime ? `${sch.startTime} - ${sch.endTime}` : sch.startTime
             };
           }).filter(Boolean),
-          whatsapp: editWhatsapp
+          whatsapp: editWhatsapp,
+          bankName: editBankName,
+          bankAccountNumber: editBankAccountNumber,
+          bankAccountHolder: editBankAccountHolder
         });
       }
       if (editPaymentScheme === 'lunas') { setStatus('Lunas'); setEditDpAmount(''); setEditDpDate(''); setEditLunasAmount(String(finalLunasAmount)); }
@@ -886,6 +901,45 @@ export default function AdminClientDetail({ params }) {
                   <button type="button" onClick={addSchedule} className="btn-secondary" style={{ width: '100%', padding: '8px', marginTop: '8px', fontSize: '0.85rem', borderStyle: 'dashed' }}>
                     + Tambah Tanggal/Sesi Acara
                   </button>
+
+                  <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px dashed var(--border-strong)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <div style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--primary)' }}>Rekening Pembayaran di Invoice</div>
+                    <div>
+                      <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>Nama Bank</label>
+                      <input
+                        type="text"
+                        value={editBankName}
+                        onChange={(e) => setEditBankName(e.target.value)}
+                        className="input-field"
+                        style={{ padding: '8px' }}
+                        placeholder="Cth: Bank Syariah Indonesia (BSI)"
+                      />
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <div style={{ flex: '1 1 160px' }}>
+                        <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>No. Rekening</label>
+                        <input
+                          type="text"
+                          value={editBankAccountNumber}
+                          onChange={(e) => setEditBankAccountNumber(e.target.value)}
+                          className="input-field"
+                          style={{ padding: '8px' }}
+                          placeholder="Cth: 7198894383"
+                        />
+                      </div>
+                      <div style={{ flex: '1 1 160px' }}>
+                        <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>Atas Nama (a.n.)</label>
+                        <input
+                          type="text"
+                          value={editBankAccountHolder}
+                          onChange={(e) => setEditBankAccountHolder(e.target.value)}
+                          className="input-field"
+                          style={{ padding: '8px' }}
+                          placeholder="Cth: Farhan Hilmy"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
             ) : (
               <>

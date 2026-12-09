@@ -154,6 +154,9 @@ export async function PATCH(request, { params }) {
       if (data.shootTime !== undefined) updatePayload.shootTime = data.shootTime;
       if (data.description !== undefined) updatePayload.description = data.description;
       if (data.paymentStatus !== undefined) updatePayload.paymentStatus = data.paymentStatus;
+      if (data.bankName !== undefined) updatePayload.bankName = data.bankName;
+      if (data.bankAccountNumber !== undefined) updatePayload.bankAccountNumber = data.bankAccountNumber;
+      if (data.bankAccountHolder !== undefined) updatePayload.bankAccountHolder = data.bankAccountHolder;
 
       if (data.items) {
         updatePayload.items = data.items;

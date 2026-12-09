@@ -270,9 +270,9 @@ export default function InvoiceView({ id }) {
                 <p style={{ fontWeight: '700', marginBottom: '8px', fontSize: '0.95rem', color: '#111827' }}>Metode Pembayaran:</p>
                 <div style={{ background: 'white', padding: '16px', borderRadius: '8px', border: '1px solid #e5e7eb' }}>
                   <p style={{ margin: 0, color: '#4b5563', fontSize: '0.9rem', lineHeight: '1.6' }}>
-                    Bank Syariah Indonesia (BSI)<br />
-                    <strong style={{ fontSize: '1.1rem', color: '#111827' }}>7198894383</strong><br />
-                    a.n. Farhan Hilmy
+                    {project.bankName || 'Bank Syariah Indonesia (BSI)'}<br />
+                    <strong style={{ fontSize: '1.1rem', color: '#111827' }}>{project.bankAccountNumber || '7198894383'}</strong><br />
+                    a.n. {project.bankAccountHolder || 'Farhan Hilmy'}
                   </p>
                 </div>
               </div>
