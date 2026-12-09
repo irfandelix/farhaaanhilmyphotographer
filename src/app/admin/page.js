@@ -62,17 +62,31 @@ export default function AdminDashboard() {
 
   const getUpcomingProjects = (projects) => {
     const today = new Date();
+    const nowMs = today.getTime();
     today.setHours(0,0,0,0);
     
     const currentMonth = MONTH_NAMES_ID[today.getMonth()];
     const nextMonth = MONTH_NAMES_ID[(today.getMonth() + 1) % 12];
 
-    const isUpcoming = (dateStr) => {
+    const isUpcoming = (dateStr, timeStr) => {
       if (!dateStr) return false;
       const t = parseIndonesianDateMs(dateStr);
       if (t !== 9999999999999) {
         const diffDays = Math.ceil((t - today.getTime()) / (1000 * 60 * 60 * 24));
-        return diffDays >= -2 && diffDays <= 14; 
+        if (diffDays < 0 || diffDays > 14) return false;
+
+        if (diffDays === 0 && timeStr) {
+          const cleanTime = timeStr.replace(/WIB|WITA|WIT/gi, '').trim();
+          const parts = cleanTime.split('-').map((s) => s.trim()).filter(Boolean);
+          const targetPart = parts.length > 1 ? parts[parts.length - 1] : parts[0];
+          const match = targetPart?.match(/(\d{1,2})[:.](\d{2})/);
+          if (match) {
+            const endDt = new Date(t);
+            endDt.setHours(parseInt(match[1], 10), parseInt(match[2], 10), 0, 0);
+            if (nowMs > endDt.getTime()) return false;
+          }
+        }
+        return true;
       }
       const text = dateStr.toLowerCase();
       if (text.includes(currentMonth) || text.includes(nextMonth)) {
@@ -88,7 +102,7 @@ export default function AdminDashboard() {
       const hasSessionLink = p.sessions && p.sessions.length > 0 && p.sessions.some(s => s.link);
       if (hasLegacyLink || hasSessionLink) return;
 
-      if (isUpcoming(p.shootDate)) {
+      if (isUpcoming(p.shootDate, p.shootTime)) {
         upcomingList.push({
           ...p,
           scheduleTitle: p.shootTitle || '',
@@ -101,7 +115,7 @@ export default function AdminDashboard() {
 
       if (p.additionalSchedules && p.additionalSchedules.length > 0) {
         p.additionalSchedules.forEach((sch, index) => {
-          if (isUpcoming(sch.shootDate)) {
+          if (isUpcoming(sch.shootDate, sch.shootTime)) {
             upcomingList.push({
               ...p,
               scheduleTitle: sch.title || `Tambahan #${index + 1}`,
