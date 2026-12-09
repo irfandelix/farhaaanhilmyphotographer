@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import CustomDatePicker from '@/components/CustomDatePicker';
 import { AlertIcon, LockIcon, RefreshIcon, TargetIcon, TrashIcon, UnlockIcon } from '@/components/Icons';
-import { getProjectById, updatePaymentStatus, updateGDriveLink, updateGDriveEditedLink, updateProjectFinancials, updateGDriveSessions, deleteProject, getProjects, toggleMultiSelector, unlockClientSelection, updateMaxSelections, resetProjectSelections, updateStudioSettings } from '@/lib/projectService';
+import { getProjectById, updatePaymentStatus, updateGDriveLink, updateGDriveEditedLink, updateProjectFinancials, updateGDriveSessions, deleteProject, getProjects, toggleMultiSelector, unlockClientSelection, updateMaxSelections, resetProjectSelections, getStudioSettings, updateStudioSettings } from '@/lib/projectService';
 
 export default function AdminClientDetail({ params }) {
   const router = useRouter();
@@ -50,6 +50,7 @@ export default function AdminClientDetail({ params }) {
   const [editBankAccountNumber, setEditBankAccountNumber] = useState('7198894383');
   const [editBankAccountHolder, setEditBankAccountHolder] = useState('Farhan Hilmy');
   const [saveAsDefaultBank, setSaveAsDefaultBank] = useState(false);
+  const [studioBankAccounts, setStudioBankAccounts] = useState([]);
   const [togglingMulti, setTogglingMulti] = useState(false);
   const [selectorFilter, setSelectorFilter] = useState('all');
   const [maxSelectionsInput, setMaxSelectionsInput] = useState('');
@@ -168,7 +169,10 @@ export default function AdminClientDetail({ params }) {
 
   useEffect(() => {
     async function fetchProject() {
-      const data = await getProjectById(id);
+      const [data, settings] = await Promise.all([getProjectById(id), getStudioSettings()]);
+      if (settings?.bankAccounts) {
+        setStudioBankAccounts(settings.bankAccounts);
+      }
       if (data) {
         setProject(data);
         setMaxSelectionsInput(data.maxSelections ? String(data.maxSelections) : '');
@@ -451,11 +455,14 @@ export default function AdminClientDetail({ params }) {
     }
 
     if (saveAsDefaultBank) {
-      await updateStudioSettings({
+      const settingsRes = await updateStudioSettings({
         bankName: editBankName,
         bankAccountNumber: editBankAccountNumber,
         bankAccountHolder: editBankAccountHolder,
       });
+      if (settingsRes?.settings?.bankAccounts) {
+        setStudioBankAccounts(settingsRes.settings.bankAccounts);
+      }
       setSaveAsDefaultBank(false);
     }
 
@@ -917,6 +924,37 @@ export default function AdminClientDetail({ params }) {
 
                   <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px dashed var(--border-strong)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <div style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--primary)' }}>Rekening Pembayaran di Invoice</div>
+                    {studioBankAccounts.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '2px' }}>
+                        {studioBankAccounts.map((acc) => {
+                          const isSelected = acc.bankName === editBankName && acc.bankAccountNumber === editBankAccountNumber;
+                          return (
+                            <button
+                              key={acc.id || `${acc.bankName}-${acc.bankAccountNumber}`}
+                              type="button"
+                              onClick={() => {
+                                setEditBankName(acc.bankName);
+                                setEditBankAccountNumber(acc.bankAccountNumber);
+                                setEditBankAccountHolder(acc.bankAccountHolder);
+                              }}
+                              style={{
+                                padding: '6px 12px',
+                                minHeight: '36px',
+                                borderRadius: '999px',
+                                fontSize: '0.8rem',
+                                fontWeight: '600',
+                                cursor: 'pointer',
+                                border: isSelected ? '1.5px solid var(--primary)' : '1px solid var(--border-strong)',
+                                backgroundColor: isSelected ? 'var(--primary)' : '#ffffff',
+                                color: isSelected ? '#ffffff' : 'var(--text-primary)',
+                              }}
+                            >
+                              {acc.bankName} &bull; {acc.bankAccountNumber}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                     <div>
                       <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>Nama Bank</label>
                       <input

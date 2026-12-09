@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
 import Link from 'next/link';
 import NewClientModal from '@/components/NewClientModal';
-import { CalendarIcon } from '@/components/Icons';
+import { CalendarIcon, TrashIcon } from '@/components/Icons';
 import { getProjects, getStudioSettings, updateStudioSettings } from '@/lib/projectService';
 import { MONTH_NAMES_ID, parseIndonesianDateMs, parseShootDateTime } from '@/lib/dateUtils';
 
@@ -15,11 +15,15 @@ export default function AdminDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showBankSettings, setShowBankSettings] = useState(false);
-  const [bankSettings, setBankSettings] = useState({
-    bankName: 'Bank Syariah Indonesia (BSI)',
-    bankAccountNumber: '7198894383',
-    bankAccountHolder: 'Farhan Hilmy',
-  });
+  const [bankAccounts, setBankAccounts] = useState([
+    {
+      id: 'default',
+      bankName: 'Bank Syariah Indonesia (BSI)',
+      bankAccountNumber: '7198894383',
+      bankAccountHolder: 'Farhan Hilmy',
+      isDefault: true,
+    },
+  ]);
   const [savingBankSettings, setSavingBankSettings] = useState(false);
 
   const sortProjects = (data) => {
@@ -43,7 +47,11 @@ export default function AdminDashboard() {
       const [data, settings] = await Promise.all([getProjects(), getStudioSettings()]);
       if (!active) return;
       setProjects(sortProjects(data));
-      if (settings) setBankSettings(settings);
+      if (settings?.bankAccounts && settings.bankAccounts.length > 0) {
+        setBankAccounts(settings.bankAccounts);
+      } else if (settings) {
+        setBankAccounts([{ id: 'default', ...settings, isDefault: true }]);
+      }
       setLoading(false);
     }
     init();
@@ -114,24 +122,56 @@ export default function AdminDashboard() {
 
   const upcomingProjects = getUpcomingProjects(projects);
 
+  const handleAddBankAccount = () => {
+    setBankAccounts((prev) => [
+      ...prev,
+      {
+        id: `bank-${Date.now()}`,
+        bankName: '',
+        bankAccountNumber: '',
+        bankAccountHolder: prev[0]?.bankAccountHolder || 'Farhan Hilmy',
+        isDefault: false,
+      },
+    ]);
+  };
+
+  const handleUpdateBankField = (idx, field, value) => {
+    setBankAccounts((prev) => prev.map((acc, i) => (i === idx ? { ...acc, [field]: value } : acc)));
+  };
+
+  const handleSetDefaultBank = (idx) => {
+    setBankAccounts((prev) => prev.map((acc, i) => ({ ...acc, isDefault: i === idx })));
+  };
+
+  const handleRemoveBankAccount = (idx) => {
+    setBankAccounts((prev) => {
+      if (prev.length <= 1) return prev;
+      const next = prev.filter((_, i) => i !== idx);
+      if (!next.some((acc) => acc.isDefault)) {
+        next[0] = { ...next[0], isDefault: true };
+      }
+      return next;
+    });
+  };
+
   const handleSaveBankSettings = async (e) => {
     e.preventDefault();
     setSavingBankSettings(true);
-    const res = await updateStudioSettings(bankSettings);
+    const res = await updateStudioSettings({ bankAccounts });
     setSavingBankSettings(false);
     if (res?.success) {
-      if (res.settings) setBankSettings(res.settings);
+      if (res.settings?.bankAccounts) setBankAccounts(res.settings.bankAccounts);
       setShowBankSettings(false);
       Swal.fire({
         toast: true,
         position: 'top-end',
         icon: 'success',
-        title: 'Rekening default studio disimpan',
+        title: 'Daftar rekening studio disimpan',
         showConfirmButton: false,
         timer: 2000,
       });
     } else {
-      Swal.fire('Gagal', res?.error || 'Tidak dapat menyimpan rekening default.', 'error');
+      Swal.fire('Gagal', res?.error || 'Tidak dapat menyimpan daftar rekening.', 'error');
     }
   };
 
@@ -146,7 +186,7 @@ export default function AdminDashboard() {
             className="btn-secondary"
             style={{ padding: '10px 16px', fontSize: '0.92rem' }}
           >
-            Rekening Default
+            Daftar Rekening ({bankAccounts.length})
           </button>
           <button onClick={() => setShowModal(true)} className="btn-primary" style={{ padding: '10px 24px', fontSize: '1rem', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>+ Klien Baru</button>
         </div>
@@ -155,53 +195,94 @@ export default function AdminDashboard() {
       {showBankSettings && (
         <form onSubmit={handleSaveBankSettings} className="studio-card" style={{ padding: '18px', marginBottom: '24px', borderColor: 'var(--border-strong)' }}>
           <div style={{ fontWeight: '700', fontSize: '1rem', color: 'var(--primary)', marginBottom: '4px' }}>
-            Rekening Default Studio
+            Daftar Rekening Pembayaran Studio
           </div>
           <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '14px' }}>
-            Dipakai otomatis untuk setiap project baru dan project lama yang belum mengatur rekening khusus.
+            Simpan beberapa rekening sekaligus agar saat mengedit project cukup klik nama banknya. Rekening bertanda Default dipakai otomatis untuk project baru.
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '14px' }}>
-            <div>
-              <label className="form-label" htmlFor="default-bank-name">Nama Bank</label>
-              <input
-                id="default-bank-name"
-                type="text"
-                required
-                className="input-field"
-                value={bankSettings.bankName}
-                onChange={(e) => setBankSettings({ ...bankSettings, bankName: e.target.value })}
-              />
-            </div>
-            <div>
-              <label className="form-label" htmlFor="default-bank-number">No. Rekening</label>
-              <input
-                id="default-bank-number"
-                type="text"
-                required
-                className="input-field"
-                value={bankSettings.bankAccountNumber}
-                onChange={(e) => setBankSettings({ ...bankSettings, bankAccountNumber: e.target.value })}
-              />
-            </div>
-            <div>
-              <label className="form-label" htmlFor="default-bank-holder">Atas Nama (a.n.)</label>
-              <input
-                id="default-bank-holder"
-                type="text"
-                required
-                className="input-field"
-                value={bankSettings.bankAccountHolder}
-                onChange={(e) => setBankSettings({ ...bankSettings, bankAccountHolder: e.target.value })}
-              />
-            </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '14px' }}>
+            {bankAccounts.map((acc, idx) => (
+              <div key={acc.id || idx} style={{ padding: '12px', borderRadius: '8px', border: acc.isDefault ? '1.5px solid #15803d' : '1px solid var(--border-color)', backgroundColor: acc.isDefault ? '#f0fdf4' : '#ffffff' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => handleSetDefaultBank(idx)}
+                    style={{
+                      padding: '4px 10px',
+                      borderRadius: '999px',
+                      fontSize: '0.76rem',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      border: acc.isDefault ? '1px solid #15803d' : '1px solid var(--border-strong)',
+                      backgroundColor: acc.isDefault ? '#15803d' : '#ffffff',
+                      color: acc.isDefault ? '#ffffff' : 'var(--text-primary)',
+                    }}
+                  >
+                    {acc.isDefault ? 'Default Utama' : 'Jadikan Default'}
+                  </button>
+                  {bankAccounts.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveBankAccount(idx)}
+                      aria-label="Hapus rekening"
+                      style={{ minWidth: '36px', minHeight: '36px', padding: '6px 10px', backgroundColor: '#fee2e2', color: '#b91c1c', border: 'none', borderRadius: '6px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', fontWeight: '600' }}
+                    >
+                      <TrashIcon size={14} /> Hapus
+                    </button>
+                  )}
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
+                  <div>
+                    <label className="form-label" style={{ fontSize: '0.8rem' }}>Nama Bank</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Cth: BCA / BSI / Mandiri"
+                      className="input-field"
+                      value={acc.bankName}
+                      onChange={(e) => handleUpdateBankField(idx, 'bankName', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="form-label" style={{ fontSize: '0.8rem' }}>No. Rekening</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Cth: 7198894383"
+                      className="input-field"
+                      value={acc.bankAccountNumber}
+                      onChange={(e) => handleUpdateBankField(idx, 'bankAccountNumber', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="form-label" style={{ fontSize: '0.8rem' }}>Atas Nama (a.n.)</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Cth: Farhan Hilmy"
+                      className="input-field"
+                      value={acc.bankAccountHolder}
+                      onChange={(e) => handleUpdateBankField(idx, 'bankAccountHolder', e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-            <button type="button" className="btn-secondary" onClick={() => setShowBankSettings(false)}>
-              Tutup
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <button type="button" className="btn-secondary" onClick={handleAddBankAccount} style={{ borderStyle: 'dashed' }}>
+              + Tambah Rekening
             </button>
-            <button type="submit" className="btn-primary" disabled={savingBankSettings}>
-              {savingBankSettings ? 'Menyimpan...' : 'Simpan Rekening Default'}
-            </button>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button type="button" className="btn-secondary" onClick={() => setShowBankSettings(false)}>
+                Tutup
+              </button>
+              <button type="submit" className="btn-primary" style={{ backgroundColor: '#15803d', borderColor: '#15803d' }} disabled={savingBankSettings}>
+                {savingBankSettings ? 'Menyimpan...' : 'Simpan Daftar Rekening'}
+              </button>
+            </div>
           </div>
         </form>
       )}
