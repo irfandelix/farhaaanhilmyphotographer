@@ -963,12 +963,12 @@ export default function AdminClientDetail({ params }) {
                     </label>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '8px', marginTop: '14px', paddingTop: '14px', borderTop: '1px solid var(--border-color)' }}>
+                  <div style={{ display: 'flex', gap: '8px', marginTop: '14px', paddingTop: '14px', marginBottom: '16px', paddingBottom: '16px', borderTop: '1px solid var(--border-color)', borderBottom: '1px dashed var(--border-strong)' }}>
                     <button
                       type="button"
                       onClick={() => setIsEditingFinance(false)}
                       className="btn-secondary"
-                      style={{ flex: 1 }}
+                      style={{ flex: 1, borderColor: '#fca5a5', backgroundColor: '#fef2f2', color: '#b91c1c' }}
                     >
                       Batal
                     </button>
@@ -976,7 +976,7 @@ export default function AdminClientDetail({ params }) {
                       type="button"
                       onClick={handleSaveFinance}
                       className="btn-primary"
-                      style={{ flex: 2 }}
+                      style={{ flex: 2, backgroundColor: '#15803d', borderColor: '#15803d' }}
                     >
                       Simpan
                     </button>
