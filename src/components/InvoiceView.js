@@ -9,6 +9,7 @@ import { formatInvoiceNumber } from '@/lib/studioDefaults';
 export default function InvoiceView({ id }) {
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [customFileName, setCustomFileName] = useState('');
 
   const searchParams = useSearchParams();
   const type = searchParams.get('type') || 'invoice'; // 'invoice', 'receipt_dp', 'receipt'
@@ -19,6 +20,13 @@ export default function InvoiceView({ id }) {
       const data = await getProjectById(id);
       if (!active) return;
       setProject(data);
+      if (data) {
+        const invNum = formatInvoiceNumber(data);
+        const safeClient = (data.clientName || 'Client')
+          .replace(/[\\/:*?"<>|]+/g, '-')
+          .replace(/\s+/g, '_');
+        setCustomFileName(`${invNum}_${safeClient}`);
+      }
       setLoading(false);
     }
     load();
@@ -90,12 +98,16 @@ export default function InvoiceView({ id }) {
   const handleDownloadPDF = async () => {
     const btn = document.getElementById('btn-download-pdf');
     try {
-      if (btn) btn.innerHTML = '⏳ Memproses...';
+      if (btn) btn.innerHTML = 'Memproses...';
 
       const html2pdf = (await import('html2pdf.js')).default;
       const element = document.getElementById('invoice-content');
-      const safeName = (project.clientName || 'Client').replace(/\s+/g, '_');
-      const fileName = `${invoiceNumber}_${safeName}.pdf`;
+      const fallbackName = `${invoiceNumber}_${(project.clientName || 'Client').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '_')}`;
+      const rawBase = (customFileName || fallbackName)
+        .trim()
+        .replace(/\.pdf$/i, '')
+        .replace(/[\\/:*?"<>|]+/g, '-');
+      const fileName = `${rawBase || fallbackName}.pdf`;
 
       const opt = {
         margin: 10,
@@ -149,13 +161,32 @@ export default function InvoiceView({ id }) {
         body { background: #f3f4f6; }
       `}} />
 
-      <div className="no-print" style={{ display: 'flex', gap: '12px', justifyContent: 'center', margin: '24px auto 0', maxWidth: '800px', padding: '0 20px' }}>
-        <button onClick={printInvoice} className="btn-secondary" style={{ padding: '12px 24px', flex: 1, maxWidth: '200px' }}>
-          Cetak
-        </button>
-        <button id="btn-download-pdf" onClick={handleDownloadPDF} className="btn-primary" style={{ padding: '12px 24px', flex: 1, maxWidth: '200px' }}>
-          Unduh / Bagikan PDF
-        </button>
+      <div className="no-print" style={{ display: 'flex', flexDirection: 'column', gap: '12px', margin: '24px auto 0', maxWidth: '800px', padding: '0 20px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+          <label htmlFor="invoice-filename-input" style={{ fontSize: '0.85rem', fontWeight: '600', color: '#374151' }}>
+            Nama File PDF:
+          </label>
+          <div style={{ display: 'flex', alignItems: 'center', flex: '1 1 260px', maxWidth: '420px', gap: '6px' }}>
+            <input
+              id="invoice-filename-input"
+              type="text"
+              className="input-field"
+              value={customFileName}
+              onChange={(e) => setCustomFileName(e.target.value)}
+              placeholder="Nama file PDF"
+              style={{ flex: 1, minWidth: 0, backgroundColor: '#ffffff' }}
+            />
+            <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', fontWeight: '600' }}>.pdf</span>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+          <button onClick={printInvoice} className="btn-secondary" style={{ padding: '12px 24px', flex: 1, maxWidth: '200px' }}>
+            Cetak
+          </button>
+          <button id="btn-download-pdf" onClick={handleDownloadPDF} className="btn-primary" style={{ padding: '12px 24px', flex: 1, maxWidth: '200px' }}>
+            Unduh / Bagikan PDF
+          </button>
+        </div>
       </div>
 
       <div style={{ overflowX: 'auto', padding: '0 10px', width: '100%' }}>
