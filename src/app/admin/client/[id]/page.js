@@ -1346,6 +1346,35 @@ export default function AdminClientDetail({ params }) {
 
         {/* Invoice Link Section */}
         <div style={{ background: 'rgba(21, 16, 58, 0.06)', border: '1px solid var(--border-color)', padding: '16px', borderRadius: '8px', marginBottom: '32px' }}>
+          <div style={{ marginBottom: '12px', paddingBottom: '14px', borderBottom: '1px dashed var(--border-strong)' }}>
+            <label htmlFor="admin-invoice-filename" style={{ display: 'block', fontSize: '0.92rem', fontWeight: '600', color: 'var(--primary)', marginBottom: '6px' }}>
+              Nama File PDF Invoice (saat Unduh / Kirim WA)
+            </label>
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', flex: '1 1 200px', gap: '6px' }}>
+                <input
+                  id="admin-invoice-filename"
+                  type="text"
+                  value={invoiceFileNameInput}
+                  onChange={(e) => setInvoiceFileNameInput(e.target.value)}
+                  placeholder="Contoh: INV-2026-001_Nama_Klien"
+                  className="input-field"
+                  style={{ flex: 1, minWidth: 0, backgroundColor: '#ffffff' }}
+                />
+                <span style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-secondary)' }}>.pdf</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleSaveInvoiceFileName}
+                disabled={savingInvoiceFileName}
+                className="btn-primary"
+                style={{ backgroundColor: '#15803d', borderColor: '#15803d', padding: '10px 16px', minHeight: '44px', whiteSpace: 'nowrap' }}
+              >
+                {savingInvoiceFileName ? 'Menyimpan...' : 'Simpan Nama File'}
+              </button>
+            </div>
+          </div>
+
           <h3 style={{ fontSize: '1.05rem', fontWeight: '600', marginBottom: '4px', color: 'var(--primary)' }}>Link Web Invoice</h3>
           <p style={{ fontSize: '0.85rem', marginBottom: '12px', color: '#4b5563' }}>Salin link ini jika ingin membagikan tagihan/kwitansi secara manual.</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -1364,35 +1393,6 @@ export default function AdminClientDetail({ params }) {
               <Link href={`${clientLink}/invoice?type=${status === 'Lunas' ? 'receipt' : status === 'DP' ? 'receipt_dp' : 'invoice'}`} target="_blank" style={{ flex: 1 }}>
                 <button className="btn-secondary" style={{ width: '100%' }}>Buka</button>
               </Link>
-            </div>
-
-            <div style={{ marginTop: '10px', paddingTop: '12px', borderTop: '1px dashed var(--border-strong)' }}>
-              <label htmlFor="admin-invoice-filename" style={{ display: 'block', fontSize: '0.84rem', fontWeight: '600', color: 'var(--primary)', marginBottom: '6px' }}>
-                Nama File PDF Invoice (saat Unduh / Kirim WA)
-              </label>
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', alignItems: 'center', flex: '1 1 200px', gap: '6px' }}>
-                  <input
-                    id="admin-invoice-filename"
-                    type="text"
-                    value={invoiceFileNameInput}
-                    onChange={(e) => setInvoiceFileNameInput(e.target.value)}
-                    placeholder="Contoh: INV-2026-001_Nama_Klien"
-                    className="input-field"
-                    style={{ flex: 1, minWidth: 0, backgroundColor: '#ffffff' }}
-                  />
-                  <span style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-secondary)' }}>.pdf</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSaveInvoiceFileName}
-                  disabled={savingInvoiceFileName}
-                  className="btn-primary"
-                  style={{ backgroundColor: '#15803d', borderColor: '#15803d', padding: '10px 16px', minHeight: '44px', whiteSpace: 'nowrap' }}
-                >
-                  {savingInvoiceFileName ? 'Menyimpan...' : 'Simpan Nama File'}
-                </button>
-              </div>
             </div>
           </div>
         </div>
