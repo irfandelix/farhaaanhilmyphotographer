@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import CustomDatePicker from '@/components/CustomDatePicker';
 import { AlertIcon, LockIcon, RefreshIcon, TargetIcon, TrashIcon, UnlockIcon } from '@/components/Icons';
-import { getProjectById, updatePaymentStatus, updateGDriveLink, updateGDriveEditedLink, updateProjectFinancials, updateGDriveSessions, deleteProject, getProjects, toggleMultiSelector, unlockClientSelection, updateMaxSelections, resetProjectSelections, getStudioSettings } from '@/lib/projectService';
+import { getProjectById, updatePaymentStatus, updateGDriveLink, updateGDriveEditedLink, updateProjectFinancials, updateGDriveSessions, deleteProject, getProjects, toggleMultiSelector, unlockClientSelection, updateMaxSelections, resetProjectSelections, getStudioSettings, updateInvoiceFileName } from '@/lib/projectService';
+import { formatInvoiceNumber } from '@/lib/studioDefaults';
 
 export default function AdminClientDetail({ params }) {
   const router = useRouter();
@@ -50,6 +51,29 @@ export default function AdminClientDetail({ params }) {
   const [editBankAccountNumber, setEditBankAccountNumber] = useState('7198894383');
   const [editBankAccountHolder, setEditBankAccountHolder] = useState('Farhan Hilmy');
   const [studioBankAccounts, setStudioBankAccounts] = useState([]);
+  const [invoiceFileNameInput, setInvoiceFileNameInput] = useState('');
+  const [savingInvoiceFileName, setSavingInvoiceFileName] = useState(false);
+
+  const handleSaveInvoiceFileName = async () => {
+    if (!project || savingInvoiceFileName) return;
+    setSavingInvoiceFileName(true);
+    const res = await updateInvoiceFileName(id, invoiceFileNameInput);
+    setSavingInvoiceFileName(false);
+    if (res?.success) {
+      setProject((prev) => ({ ...prev, invoiceFileName: res.invoiceFileName }));
+      setInvoiceFileNameInput(res.invoiceFileName || '');
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: 'Nama file PDF invoice disimpan',
+        showConfirmButton: false,
+        timer: 2000,
+      });
+    } else {
+      Swal.fire('Gagal', res?.error || 'Tidak dapat menyimpan nama file.', 'error');
+    }
+  };
   const [togglingMulti, setTogglingMulti] = useState(false);
   const [selectorFilter, setSelectorFilter] = useState('all');
   const [maxSelectionsInput, setMaxSelectionsInput] = useState('');
@@ -175,6 +199,8 @@ export default function AdminClientDetail({ params }) {
       if (data) {
         setProject(data);
         setMaxSelectionsInput(data.maxSelections ? String(data.maxSelections) : '');
+        const defaultPdfName = `${formatInvoiceNumber(data)}_${(data.clientName || 'Client').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '_')}`;
+        setInvoiceFileNameInput(data.invoiceFileName || defaultPdfName);
         setStatus(data.paymentStatus);
         setEditItems(data.items || [{ name: 'Paket Jasa Fotografi', qty: 1, price: data.paymentAmount || 0 }]);
         setEditClientName(data.clientName || '');
@@ -1338,6 +1364,35 @@ export default function AdminClientDetail({ params }) {
               <Link href={`${clientLink}/invoice?type=${status === 'Lunas' ? 'receipt' : status === 'DP' ? 'receipt_dp' : 'invoice'}`} target="_blank" style={{ flex: 1 }}>
                 <button className="btn-secondary" style={{ width: '100%' }}>Buka</button>
               </Link>
+            </div>
+
+            <div style={{ marginTop: '10px', paddingTop: '12px', borderTop: '1px dashed var(--border-strong)' }}>
+              <label htmlFor="admin-invoice-filename" style={{ display: 'block', fontSize: '0.84rem', fontWeight: '600', color: 'var(--primary)', marginBottom: '6px' }}>
+                Nama File PDF Invoice (saat Unduh / Kirim WA)
+              </label>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', flex: '1 1 200px', gap: '6px' }}>
+                  <input
+                    id="admin-invoice-filename"
+                    type="text"
+                    value={invoiceFileNameInput}
+                    onChange={(e) => setInvoiceFileNameInput(e.target.value)}
+                    placeholder="Contoh: INV-2026-001_Nama_Klien"
+                    className="input-field"
+                    style={{ flex: 1, minWidth: 0, backgroundColor: '#ffffff' }}
+                  />
+                  <span style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-secondary)' }}>.pdf</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSaveInvoiceFileName}
+                  disabled={savingInvoiceFileName}
+                  className="btn-primary"
+                  style={{ backgroundColor: '#15803d', borderColor: '#15803d', padding: '10px 16px', minHeight: '44px', whiteSpace: 'nowrap' }}
+                >
+                  {savingInvoiceFileName ? 'Menyimpan...' : 'Simpan Nama File'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

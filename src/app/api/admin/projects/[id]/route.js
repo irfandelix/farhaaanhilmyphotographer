@@ -84,6 +84,18 @@ export async function PATCH(request, { params }) {
       return NextResponse.json({ success: true, maxSelections });
     }
 
+    if (action === 'invoiceFileName') {
+      const cleaned = (payload?.invoiceFileName || '')
+        .trim()
+        .replace(/\.pdf$/i, '')
+        .replace(/[\\/:*?"<>|]+/g, '-');
+      await docRef.update({
+        invoiceFileName: cleaned,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      return NextResponse.json({ success: true, invoiceFileName: cleaned });
+    }
+
     if (action === 'resetSelections') {
       const selectorName = typeof payload?.selectorName === 'string' ? payload.selectorName.trim() : '';
       if (selectorName) {

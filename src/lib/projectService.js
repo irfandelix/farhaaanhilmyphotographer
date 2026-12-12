@@ -109,6 +109,15 @@ export async function updateMaxSelections(id, maxSelections) {
   }
 }
 
+export async function updateInvoiceFileName(id, invoiceFileName) {
+  try {
+    return await patchAdminProject(id, 'invoiceFileName', { invoiceFileName });
+  } catch (error) {
+    console.error('Error updating invoice filename: ', error);
+    return { success: false, error: error.message };
+  }
+}
+
 export async function resetProjectSelections(id, selectorName = null) {
   try {
     return await patchAdminProject(id, 'resetSelections', selectorName ? { selectorName } : {});

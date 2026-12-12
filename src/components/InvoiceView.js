@@ -25,7 +25,7 @@ export default function InvoiceView({ id }) {
         const safeClient = (data.clientName || 'Client')
           .replace(/[\\/:*?"<>|]+/g, '-')
           .replace(/\s+/g, '_');
-        setCustomFileName(`${invNum}_${safeClient}`);
+        setCustomFileName(data.invoiceFileName || `${invNum}_${safeClient}`);
       }
       setLoading(false);
     }
