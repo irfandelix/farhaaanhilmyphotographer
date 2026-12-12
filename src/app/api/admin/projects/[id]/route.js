@@ -85,10 +85,14 @@ export async function PATCH(request, { params }) {
     }
 
     if (action === 'invoiceFileName') {
-      const cleaned = (payload?.invoiceFileName || '')
-        .trim()
-        .replace(/\.pdf$/i, '')
-        .replace(/[\\/:*?"<>|]+/g, '-');
+      const raw = (payload?.invoiceFileName || '').trim();
+      if (/[\\/:*?"<>|]/.test(raw)) {
+        return NextResponse.json(
+          { success: false, error: 'Nama file tidak boleh mengandung tanda baca \\ / : * ? " < > |' },
+          { status: 400 }
+        );
+      }
+      const cleaned = raw.replace(/\.pdf$/i, '');
       await docRef.update({
         invoiceFileName: cleaned,
         updatedAt: FieldValue.serverTimestamp(),

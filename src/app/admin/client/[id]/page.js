@@ -53,9 +53,21 @@ export default function AdminClientDetail({ params }) {
   const [studioBankAccounts, setStudioBankAccounts] = useState([]);
   const [invoiceFileNameInput, setInvoiceFileNameInput] = useState('');
   const [savingInvoiceFileName, setSavingInvoiceFileName] = useState(false);
+  const [invoiceFileNameWarning, setInvoiceFileNameWarning] = useState('');
 
   const handleSaveInvoiceFileName = async () => {
     if (!project || savingInvoiceFileName) return;
+    const trimmed = invoiceFileNameInput.trim();
+    if (!trimmed) {
+      Swal.fire('Nama File Kosong', 'Masukkan nama file PDF terlebih dahulu.', 'warning');
+      return;
+    }
+    if (/[\\/:*?"<>|]/.test(trimmed)) {
+      setInvoiceFileNameWarning('Tanda baca \\ / : * ? " < > | tidak boleh digunakan di nama file.');
+      Swal.fire('Tanda Baca Dilarang', 'Hapus tanda baca \\ / : * ? " < > | dari nama file.', 'warning');
+      return;
+    }
+    setInvoiceFileNameWarning('');
     setSavingInvoiceFileName(true);
     const res = await updateInvoiceFileName(id, invoiceFileNameInput);
     setSavingInvoiceFileName(false);
@@ -1356,10 +1368,19 @@ export default function AdminClientDetail({ params }) {
                   id="admin-invoice-filename"
                   type="text"
                   value={invoiceFileNameInput}
-                  onChange={(e) => setInvoiceFileNameInput(e.target.value)}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (/[\\/:*?"<>|]/.test(raw)) {
+                      setInvoiceFileNameWarning('Tanda baca \\ / : * ? " < > | tidak boleh digunakan di nama file.');
+                      setInvoiceFileNameInput(raw.replace(/[\\/:*?"<>|]+/g, ''));
+                    } else {
+                      setInvoiceFileNameWarning('');
+                      setInvoiceFileNameInput(raw);
+                    }
+                  }}
                   placeholder="Contoh: INV-2026-001_Nama_Klien"
                   className="input-field"
-                  style={{ flex: 1, minWidth: 0, backgroundColor: '#ffffff' }}
+                  style={{ flex: 1, minWidth: 0, backgroundColor: '#ffffff', borderColor: invoiceFileNameWarning ? '#dc2626' : undefined }}
                 />
                 <span style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-secondary)' }}>.pdf</span>
               </div>
@@ -1373,6 +1394,15 @@ export default function AdminClientDetail({ params }) {
                 {savingInvoiceFileName ? 'Menyimpan...' : 'Simpan Nama File'}
               </button>
             </div>
+            {invoiceFileNameWarning ? (
+              <p role="alert" style={{ fontSize: '0.8rem', color: '#b91c1c', fontWeight: '600', marginTop: '6px' }}>
+                {invoiceFileNameWarning}
+              </p>
+            ) : (
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '6px' }}>
+                Gunakan huruf, angka, spasi, garis bawah (_), atau strip (-). Tanda baca  / : * ? &quot; &lt; &gt; | otomatis diblokir.
+              </p>
+            )}
           </div>
 
           <h3 style={{ fontSize: '1.05rem', fontWeight: '600', marginBottom: '4px', color: 'var(--primary)' }}>Link Web Invoice</h3>
