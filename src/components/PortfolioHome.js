@@ -646,6 +646,7 @@ export default function PortfolioHome({ isAdmin = false, portfolio = null }) {
                               src={reel.embedUrl}
                               title={`Instagram Reel ${number} FARHAAANHILMY`}
                               className="pf-reel-ig-iframe"
+                              scrolling="no"
                               loading="lazy"
                               allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
                               allowFullScreen
