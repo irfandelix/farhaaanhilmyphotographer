@@ -5,17 +5,57 @@ const LAYOUT_PATTERN = ['wide', 'tall', 'tall', 'wide', 'standard', 'standard'];
 
 export const MAX_WORKS_IG_POSTS = 6;
 
+export const DEFAULT_HERO_SLIDE_STYLE = {
+  fit: 'cover', // 'cover' | 'contain'
+  posY: 50, // 0..100
+  zoom: 100, // 100..150
+  caption: '',
+};
+
+export const DEFAULT_WORKS_STYLE = {
+  aspect: 'auto', // 'auto' | '4:5' | '2:3' | 'original'
+  focus: 'top', // 'top' | 'center' | 'bottom'
+};
+
 export const DEFAULT_PORTFOLIO_SETTINGS = {
   heroSlidesFolder: '',
+  heroLeftStyle: { ...DEFAULT_HERO_SLIDE_STYLE },
+  heroRightStyle: { ...DEFAULT_HERO_SLIDE_STYLE },
   worksFolders: {
     Wedding: '',
     Prewedding: '',
     Graduation: '',
     Studio: '',
   },
+  worksStyle: { ...DEFAULT_WORKS_STYLE },
   filmRollFolder: '',
   instagramReels: [],
 };
+
+function clampInt(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+export function normalizeHeroSlideStyle(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const fit = src.fit === 'contain' ? 'contain' : 'cover';
+  const posY = clampInt(src.posY, 0, 100, DEFAULT_HERO_SLIDE_STYLE.posY);
+  const zoom = clampInt(src.zoom, 100, 150, DEFAULT_HERO_SLIDE_STYLE.zoom);
+  const caption = String(src.caption || '').trim().slice(0, 80);
+  return { fit, posY, zoom, caption };
+}
+
+export function normalizeWorksStyle(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const allowedAspects = new Set(['auto', '4:5', '2:3', 'original']);
+  const allowedFocus = new Set(['top', 'center', 'bottom']);
+  return {
+    aspect: allowedAspects.has(src.aspect) ? src.aspect : DEFAULT_WORKS_STYLE.aspect,
+    focus: allowedFocus.has(src.focus) ? src.focus : DEFAULT_WORKS_STYLE.focus,
+  };
+}
 
 export function extractDriveFolderId(rawInput) {
   const input = String(rawInput || '').trim();
@@ -136,12 +176,15 @@ export function normalizePortfolioSettings(raw) {
 
   return {
     heroSlidesFolder: String(src.heroSlidesFolder || '').trim(),
+    heroLeftStyle: normalizeHeroSlideStyle(src.heroLeftStyle),
+    heroRightStyle: normalizeHeroSlideStyle(src.heroRightStyle),
     worksFolders: {
       Wedding: normalizeWorkLinesText(rawWorks.Wedding),
       Prewedding: normalizeWorkLinesText(rawWorks.Prewedding),
       Graduation: normalizeWorkLinesText(rawWorks.Graduation),
       Studio: normalizeWorkLinesText(rawWorks.Studio),
     },
+    worksStyle: normalizeWorksStyle(src.worksStyle),
     filmRollFolder: String(src.filmRollFolder || '').trim(),
     instagramReels: instagramReels.slice(0, 12),
   };
@@ -220,12 +263,13 @@ export async function loadLivePortfolioData(rawPortfolioSettings) {
     ? {
         id: `hero-drive-${heroFiles[0].id}`,
         src: driveCdnImageUrl(heroFiles[0].id, 1800),
-        alt: cleanTitleFromFilename(heroFiles[0].name, STUDIO_PROFILE.heroReveal.alt),
+        alt: cfg.heroLeftStyle.caption || cleanTitleFromFilename(heroFiles[0].name, STUDIO_PROFILE.heroReveal.alt),
         tag: 'FEATURED · DRIVE',
         time: STUDIO_PROFILE.heroReveal.time,
-        caption: cleanTitleFromFilename(heroFiles[0].name, STUDIO_PROFILE.heroReveal.caption),
+        caption: cfg.heroLeftStyle.caption || cleanTitleFromFilename(heroFiles[0].name, STUDIO_PROFILE.heroReveal.caption),
         category: 'FEATURED',
         moodClass: 'pf-hero-mood-left',
+        style: cfg.heroLeftStyle,
       }
     : {
         id: 'hero-left',
@@ -233,21 +277,23 @@ export async function loadLivePortfolioData(rawPortfolioSettings) {
         alt: STUDIO_PROFILE.heroReveal.alt,
         tag: 'SAMPLE · SLIDE 01 (16:9)',
         time: STUDIO_PROFILE.heroReveal.time,
-        caption: STUDIO_PROFILE.heroReveal.caption,
+        caption: cfg.heroLeftStyle.caption || STUDIO_PROFILE.heroReveal.caption,
         category: 'FEATURED',
         moodClass: 'pf-hero-mood-left',
+        style: cfg.heroLeftStyle,
       };
 
   const heroRight = heroFiles[1]
     ? {
         id: `hero-drive-${heroFiles[1].id}`,
         src: driveCdnImageUrl(heroFiles[1].id, 1800),
-        alt: cleanTitleFromFilename(heroFiles[1].name, PORTFOLIO_WORKS[0].title),
+        alt: cfg.heroRightStyle.caption || cleanTitleFromFilename(heroFiles[1].name, PORTFOLIO_WORKS[0].title),
         tag: 'HIGHLIGHT · DRIVE',
         time: PORTFOLIO_WORKS[0].time,
-        caption: cleanTitleFromFilename(heroFiles[1].name, PORTFOLIO_WORKS[0].title),
+        caption: cfg.heroRightStyle.caption || cleanTitleFromFilename(heroFiles[1].name, PORTFOLIO_WORKS[0].title),
         category: 'HIGHLIGHT',
         moodClass: 'pf-hero-mood-right',
+        style: cfg.heroRightStyle,
       }
     : {
         id: 'hero-right',
@@ -255,9 +301,10 @@ export async function loadLivePortfolioData(rawPortfolioSettings) {
         alt: PORTFOLIO_WORKS[0].title,
         tag: 'SAMPLE · SLIDE 03 (16:9)',
         time: PORTFOLIO_WORKS[0].time,
-        caption: `${PORTFOLIO_WORKS[0].title} · ${PORTFOLIO_WORKS[0].location}`,
+        caption: cfg.heroRightStyle.caption || `${PORTFOLIO_WORKS[0].title} · ${PORTFOLIO_WORKS[0].location}`,
         category: PORTFOLIO_WORKS[0].category.toUpperCase(),
         moodClass: 'pf-hero-mood-right',
+        style: cfg.heroRightStyle,
       };
 
   // Build Works list (Google Drive folders + capped Instagram post embeds)
@@ -323,6 +370,7 @@ export async function loadLivePortfolioData(rawPortfolioSettings) {
     heroLeft,
     heroRight,
     works,
+    worksStyle: cfg.worksStyle,
     filmFrames,
     instagramReels,
   };

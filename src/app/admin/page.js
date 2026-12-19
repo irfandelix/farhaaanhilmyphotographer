@@ -19,7 +19,10 @@ export default function AdminDashboard() {
   const [savingPortfolioSettings, setSavingPortfolioSettings] = useState(false);
   const [portfolioForm, setPortfolioForm] = useState({
     heroSlidesFolder: '',
+    heroLeftStyle: { fit: 'cover', posY: 50, zoom: 100, caption: '' },
+    heroRightStyle: { fit: 'cover', posY: 50, zoom: 100, caption: '' },
     worksFolders: { Wedding: '', Prewedding: '', Graduation: '', Studio: '' },
+    worksStyle: { aspect: 'auto', focus: 'top' },
     filmRollFolder: '',
     instagramReelsText: '',
   });
@@ -64,11 +67,27 @@ export default function AdminDashboard() {
         const pf = settings.portfolio;
         setPortfolioForm({
           heroSlidesFolder: pf.heroSlidesFolder || '',
+          heroLeftStyle: {
+            fit: pf.heroLeftStyle?.fit || 'cover',
+            posY: pf.heroLeftStyle?.posY ?? 50,
+            zoom: pf.heroLeftStyle?.zoom ?? 100,
+            caption: pf.heroLeftStyle?.caption || '',
+          },
+          heroRightStyle: {
+            fit: pf.heroRightStyle?.fit || 'cover',
+            posY: pf.heroRightStyle?.posY ?? 50,
+            zoom: pf.heroRightStyle?.zoom ?? 100,
+            caption: pf.heroRightStyle?.caption || '',
+          },
           worksFolders: {
             Wedding: pf.worksFolders?.Wedding || '',
             Prewedding: pf.worksFolders?.Prewedding || '',
             Graduation: pf.worksFolders?.Graduation || '',
             Studio: pf.worksFolders?.Studio || '',
+          },
+          worksStyle: {
+            aspect: pf.worksStyle?.aspect || 'auto',
+            focus: pf.worksStyle?.focus || 'top',
           },
           filmRollFolder: pf.filmRollFolder || '',
           instagramReelsText: Array.isArray(pf.instagramReels) ? pf.instagramReels.join('\n') : '',
@@ -217,7 +236,10 @@ export default function AdminDashboard() {
     const res = await updateStudioSettings({
       portfolio: {
         heroSlidesFolder: portfolioForm.heroSlidesFolder,
+        heroLeftStyle: portfolioForm.heroLeftStyle,
+        heroRightStyle: portfolioForm.heroRightStyle,
         worksFolders: portfolioForm.worksFolders,
+        worksStyle: portfolioForm.worksStyle,
         filmRollFolder: portfolioForm.filmRollFolder,
         instagramReels: portfolioForm.instagramReelsText,
       },
@@ -228,11 +250,27 @@ export default function AdminDashboard() {
         const pf = res.settings.portfolio;
         setPortfolioForm({
           heroSlidesFolder: pf.heroSlidesFolder || '',
+          heroLeftStyle: {
+            fit: pf.heroLeftStyle?.fit || 'cover',
+            posY: pf.heroLeftStyle?.posY ?? 50,
+            zoom: pf.heroLeftStyle?.zoom ?? 100,
+            caption: pf.heroLeftStyle?.caption || '',
+          },
+          heroRightStyle: {
+            fit: pf.heroRightStyle?.fit || 'cover',
+            posY: pf.heroRightStyle?.posY ?? 50,
+            zoom: pf.heroRightStyle?.zoom ?? 100,
+            caption: pf.heroRightStyle?.caption || '',
+          },
           worksFolders: {
             Wedding: pf.worksFolders?.Wedding || '',
             Prewedding: pf.worksFolders?.Prewedding || '',
             Graduation: pf.worksFolders?.Graduation || '',
             Studio: pf.worksFolders?.Studio || '',
+          },
+          worksStyle: {
+            aspect: pf.worksStyle?.aspect || 'auto',
+            focus: pf.worksStyle?.focus || 'top',
           },
           filmRollFolder: pf.filmRollFolder || '',
           instagramReelsText: Array.isArray(pf.instagramReels) ? pf.instagramReels.join('\n') : '',
@@ -437,6 +475,135 @@ export default function AdminDashboard() {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Pengaturan Ukuran, Posisi & Zoom Foto Hero + Works */}
+          <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: '#f8fafc', border: '1px solid var(--border-color)', marginBottom: '16px' }}>
+            <div style={{ fontWeight: '700', fontSize: '0.88rem', color: 'var(--primary)', marginBottom: '10px' }}>
+              Pengaturan Ukuran &amp; Posisi Foto (Portrait / Landscape)
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px', marginBottom: '12px' }}>
+              {[
+                { key: 'heroLeftStyle', title: 'Hero Slide Kiri (Foto ke-1)' },
+                { key: 'heroRightStyle', title: 'Hero Slide Kanan (Foto ke-2)' },
+              ].map(({ key, title }) => {
+                const st = portfolioForm[key];
+                const updateHeroSt = (patch) =>
+                  setPortfolioForm((prev) => ({
+                    ...prev,
+                    [key]: { ...prev[key], ...patch },
+                  }));
+                return (
+                  <div key={key} style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#ffffff', border: '1px solid var(--border-color)' }}>
+                    <div style={{ fontWeight: '600', fontSize: '0.82rem', color: 'var(--primary)', marginBottom: '8px' }}>
+                      {title}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <div>
+                        <label className="form-label" style={{ fontSize: '0.76rem' }}>Mode Tampilan</label>
+                        <select
+                          className="input-field"
+                          value={st.fit}
+                          onChange={(e) => updateHeroSt({ fit: e.target.value })}
+                          style={{ padding: '7px 10px', fontSize: '0.82rem' }}
+                        >
+                          <option value="cover">Penuh (Full / Cover)</option>
+                          <option value="contain">Utuh (Portrait Tidak Terpotong)</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="form-label" style={{ fontSize: '0.76rem' }}>
+                          Posisi Atas-Bawah: {st.posY}% ({st.posY <= 25 ? 'Atas' : st.posY >= 75 ? 'Bawah' : 'Tengah'})
+                        </label>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          step={5}
+                          value={st.posY}
+                          onChange={(e) => updateHeroSt({ posY: Number(e.target.value) })}
+                          style={{ width: '100%' }}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="form-label" style={{ fontSize: '0.76rem' }}>
+                          Zoom Foto: {st.zoom}%
+                        </label>
+                        <input
+                          type="range"
+                          min={100}
+                          max={150}
+                          step={5}
+                          value={st.zoom}
+                          onChange={(e) => updateHeroSt({ zoom: Number(e.target.value) })}
+                          style={{ width: '100%' }}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="form-label" style={{ fontSize: '0.76rem' }}>Caption Pengganti (Opsional)</label>
+                        <input
+                          type="text"
+                          placeholder="Cth: Tokyo Family Session · Japan"
+                          className="input-field"
+                          value={st.caption}
+                          onChange={(e) => updateHeroSt({ caption: e.target.value })}
+                          style={{ padding: '7px 10px', fontSize: '0.82rem' }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#ffffff', border: '1px solid var(--border-color)' }}>
+              <div style={{ fontWeight: '600', fontSize: '0.82rem', color: 'var(--primary)', marginBottom: '8px' }}>
+                Galeri WORKS (Karya)
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.76rem' }}>Rasio Bingkai Foto</label>
+                  <select
+                    className="input-field"
+                    value={portfolioForm.worksStyle.aspect}
+                    onChange={(e) =>
+                      setPortfolioForm((prev) => ({
+                        ...prev,
+                        worksStyle: { ...prev.worksStyle, aspect: e.target.value },
+                      }))
+                    }
+                    style={{ padding: '7px 10px', fontSize: '0.82rem' }}
+                  >
+                    <option value="auto">Otomatis (Ikuti Orientasi Foto)</option>
+                    <option value="4:5">Potret 4:5 (Seragam Tegak)</option>
+                    <option value="2:3">Potret 2:3 (Rasio Asli Kamera)</option>
+                    <option value="original">Utuh (Tanpa Terpotong Sama Sekali)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.76rem' }}>Posisi Fokus Potongan</label>
+                  <select
+                    className="input-field"
+                    value={portfolioForm.worksStyle.focus}
+                    onChange={(e) =>
+                      setPortfolioForm((prev) => ({
+                        ...prev,
+                        worksStyle: { ...prev.worksStyle, focus: e.target.value },
+                      }))
+                    }
+                    style={{ padding: '7px 10px', fontSize: '0.82rem' }}
+                  >
+                    <option value="top">Atas (Wajah / Kepala Aman)</option>
+                    <option value="center">Tengah</option>
+                    <option value="bottom">Bawah</option>
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div style={{ marginBottom: '16px' }}>

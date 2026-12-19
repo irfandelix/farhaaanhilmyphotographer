@@ -39,7 +39,7 @@
   right: 0;
   z-index: 80;
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-  background: linear-gradient(to bottom, rgba(12, 8, 38, 0.72) 0%, rgba(12, 8, 38, 0) 100%);
+  background: linear-gradient(to bottom, rgba(12, 8, 38, 0.84) 0%, rgba(12, 8, 38, 0.42) 55%, rgba(12, 8, 38, 0) 100%);
 }
 
 .pf-nav-scrolled {
@@ -200,6 +200,25 @@
     rgba(0, 0, 0, 0.7) 86%,
     transparent 100%
   );
+}
+
+/* Portrait / Contain mode: uncut full photo centered cleanly on Deep Navy stage */
+.pf-hero-photo-contain {
+  -webkit-mask-image: none;
+  mask-image: none;
+  padding: 82px 24px 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-hero-photo-contain .pf-img-full {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  border-radius: 10px;
+  box-shadow: 0 28px 70px rgba(6, 4, 20, 0.65);
 }
 
 .pf-hero-mood-left {
@@ -556,11 +575,17 @@
 /* Inner photo layer glides visibly inside each white-matted frame on scroll */
 .pf-photo-parallax-inner {
   position: absolute;
-  inset: -18% 0;
+  inset: -9% 0;
   width: 100%;
-  height: 136%;
-  transform: translate3d(0, calc(var(--card-p, 0) * -13%), 0);
+  height: 118%;
+  transform: translate3d(0, calc(var(--card-p, 0) * -7%), 0);
   will-change: transform;
+}
+
+.pf-img-original {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .pf-print-corner-tag {
@@ -572,7 +597,7 @@
 
 /* Per-photo column parallax: left & right photos glide past each other at distinct speeds */
 .pf-span-wide {
-  grid-column: span 7;
+  grid-column: span 6;
   transform: translate3d(0, calc(var(--card-p, 0) * -28px), 0);
 }
 .pf-span-wide .pf-print-img-wrap {
@@ -580,24 +605,43 @@
 }
 
 .pf-span-tall {
-  grid-column: span 5;
-  margin-top: 56px;
-  transform: translate3d(0, calc(var(--card-p, 0) * 84px), 0);
+  grid-column: span 6;
+  margin-top: 40px;
+  transform: translate3d(0, calc(var(--card-p, 0) * 76px), 0);
+}
+.pf-span-tall:nth-child(odd) {
+  margin-top: 0;
+  transform: translate3d(0, calc(var(--card-p, 0) * -24px), 0);
 }
 .pf-span-tall .pf-print-img-wrap {
   aspect-ratio: 4 / 5;
 }
 
-.pf-span-std {
+.pf-span-std,
+.pf-span-portrait-45,
+.pf-span-portrait-23,
+.pf-span-original {
   grid-column: span 6;
   transform: translate3d(0, calc(var(--card-p, 0) * -24px), 0);
 }
-.pf-span-std:nth-child(even) {
+.pf-span-std:nth-child(even),
+.pf-span-portrait-45:nth-child(even),
+.pf-span-portrait-23:nth-child(even),
+.pf-span-original:nth-child(even) {
   margin-top: 40px;
   transform: translate3d(0, calc(var(--card-p, 0) * 76px), 0);
 }
 .pf-span-std .pf-print-img-wrap {
   aspect-ratio: 4 / 3;
+}
+.pf-span-portrait-45 .pf-print-img-wrap {
+  aspect-ratio: 4 / 5;
+}
+.pf-span-portrait-23 .pf-print-img-wrap {
+  aspect-ratio: 2 / 3;
+}
+.pf-span-original .pf-print-img-wrap {
+  aspect-ratio: auto;
 }
 
 .pf-print-caption {
@@ -1340,7 +1384,10 @@
 @media (max-width: 960px) {
   .pf-span-wide,
   .pf-span-tall,
-  .pf-span-std {
+  .pf-span-std,
+  .pf-span-portrait-45,
+  .pf-span-portrait-23,
+  .pf-span-original {
     grid-column: span 6;
     margin-top: 0;
   }
@@ -1573,8 +1620,15 @@
 
   .pf-span-wide,
   .pf-span-tall,
+  .pf-span-tall:nth-child(odd),
   .pf-span-std,
-  .pf-span-std:nth-child(even) {
+  .pf-span-std:nth-child(even),
+  .pf-span-portrait-45,
+  .pf-span-portrait-45:nth-child(even),
+  .pf-span-portrait-23,
+  .pf-span-portrait-23:nth-child(even),
+  .pf-span-original,
+  .pf-span-original:nth-child(even) {
     grid-column: span 12;
     margin-top: 0;
     transform: none;
@@ -1605,6 +1659,9 @@
   .pf-span-wide,
   .pf-span-tall,
   .pf-span-std,
+  .pf-span-portrait-45,
+  .pf-span-portrait-23,
+  .pf-span-original,
   .pf-photo-parallax-inner {
     transform: none !important;
   }

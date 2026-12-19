@@ -37,7 +37,7 @@ const HERO_RIGHT_SLIDE = {
 const HERO_TOTAL_SLIDES = 3;
 const HERO_CENTER_INDEX = 1;
 
-function EditorialPhoto({ src, alt, tag, moodIndex = 0, customMoodClass = '', eager = false }) {
+function EditorialPhoto({ src, alt, tag, moodIndex = 0, customMoodClass = '', eager = false, imgStyle = undefined }) {
   if (src) {
     return (
       <img
@@ -46,6 +46,7 @@ function EditorialPhoto({ src, alt, tag, moodIndex = 0, customMoodClass = '', ea
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         className="pf-img-full"
+        style={imgStyle}
       />
     );
   }
@@ -58,12 +59,26 @@ function EditorialPhoto({ src, alt, tag, moodIndex = 0, customMoodClass = '', ea
   );
 }
 
+function getHeroImgStyle(slideStyle) {
+  const fit = slideStyle?.fit === 'contain' ? 'contain' : 'cover';
+  const posY = Number.isFinite(Number(slideStyle?.posY)) ? Number(slideStyle.posY) : 50;
+  const zoom = Number.isFinite(Number(slideStyle?.zoom)) ? Number(slideStyle.zoom) : 100;
+  return {
+    objectFit: fit,
+    objectPosition: `50% ${posY}%`,
+    transform: zoom > 100 ? `scale(${zoom / 100})` : undefined,
+    transformOrigin: `50% ${posY}%`,
+  };
+}
+
 export default function PortfolioHome({ isAdmin = false, portfolio = null }) {
   const router = useRouter();
 
   const heroLeftSlide = portfolio?.heroLeft || HERO_LEFT_SLIDE;
   const heroRightSlide = portfolio?.heroRight || HERO_RIGHT_SLIDE;
   const worksList = portfolio?.works?.length ? portfolio.works : PORTFOLIO_WORKS;
+  const worksStyle = portfolio?.worksStyle || { aspect: 'auto', focus: 'top' };
+  const worksFocusY = worksStyle.focus === 'top' ? '20%' : worksStyle.focus === 'bottom' ? '80%' : '50%';
   const filmFrames = portfolio?.filmFrames?.length ? portfolio.filmFrames : STORY_DATA.filmFrames;
   const instagramReels = Array.isArray(portfolio?.instagramReels) ? portfolio.instagramReels : [];
 
@@ -420,12 +435,13 @@ export default function PortfolioHome({ isAdmin = false, portfolio = null }) {
             {/* Slide 1 (Kiri): Featured Session */}
             <div className="pf-hero-slide pf-hero-slide-photo">
               <div className={`pf-hero-slide-inner ${heroSlide !== 0 ? 'pf-hero-slide-dim' : ''}`}>
-                <div className="pf-hero-photo-blend">
+                <div className={`pf-hero-photo-blend ${heroLeftSlide.style?.fit === 'contain' ? 'pf-hero-photo-contain' : ''}`}>
                   <EditorialPhoto
                     src={heroLeftSlide.src}
                     alt={heroLeftSlide.alt}
                     tag={heroLeftSlide.tag}
                     customMoodClass={heroLeftSlide.moodClass}
+                    imgStyle={getHeroImgStyle(heroLeftSlide.style)}
                   />
                 </div>
                 <div className="pf-hero-slide-hud">
@@ -472,12 +488,13 @@ export default function PortfolioHome({ isAdmin = false, portfolio = null }) {
             {/* Slide 3 (Kanan): Highlight Work */}
             <div className="pf-hero-slide pf-hero-slide-photo">
               <div className={`pf-hero-slide-inner ${heroSlide !== 2 ? 'pf-hero-slide-dim' : ''}`}>
-                <div className="pf-hero-photo-blend">
+                <div className={`pf-hero-photo-blend ${heroRightSlide.style?.fit === 'contain' ? 'pf-hero-photo-contain' : ''}`}>
                   <EditorialPhoto
                     src={heroRightSlide.src}
                     alt={heroRightSlide.alt}
                     tag={heroRightSlide.tag}
                     customMoodClass={heroRightSlide.moodClass}
+                    imgStyle={getHeroImgStyle(heroRightSlide.style)}
                   />
                 </div>
                 <div className="pf-hero-slide-hud">
@@ -572,8 +589,14 @@ export default function PortfolioHome({ isAdmin = false, portfolio = null }) {
 
             <div className="pf-scatter-grid">
               {filteredWorks.map((work, idx) => {
-                const spanClass =
-                  work.layout === 'wide'
+                const isCustomWorksAspect = worksStyle.aspect !== 'auto' && work.source !== 'instagram';
+                const spanClass = isCustomWorksAspect
+                  ? worksStyle.aspect === '4:5'
+                    ? 'pf-span-portrait-45'
+                    : worksStyle.aspect === '2:3'
+                      ? 'pf-span-portrait-23'
+                      : 'pf-span-original'
+                  : work.layout === 'wide'
                     ? 'pf-span-wide'
                     : work.layout === 'tall'
                       ? 'pf-span-tall'
@@ -617,6 +640,8 @@ export default function PortfolioHome({ isAdmin = false, portfolio = null }) {
                   );
                 }
 
+                const isUncutOriginal = worksStyle.aspect === 'original' && Boolean(work.src);
+
                 return (
                   <button
                     key={work.id}
@@ -629,14 +654,25 @@ export default function PortfolioHome({ isAdmin = false, portfolio = null }) {
                   >
                     <div className="pf-print-mat">
                       <div className="pf-print-img-wrap">
-                        <div className="pf-photo-parallax-inner">
-                          <EditorialPhoto
+                        {isUncutOriginal ? (
+                          <img
                             src={work.src}
                             alt={work.title}
-                            tag=""
-                            moodIndex={idx + 1}
+                            loading="lazy"
+                            decoding="async"
+                            className="pf-img-original"
                           />
-                        </div>
+                        ) : (
+                          <div className="pf-photo-parallax-inner">
+                            <EditorialPhoto
+                              src={work.src}
+                              alt={work.title}
+                              tag=""
+                              moodIndex={idx + 1}
+                              imgStyle={{ objectPosition: `50% ${worksFocusY}` }}
+                            />
+                          </div>
+                        )}
                         {!work.src && (
                           <span className="pf-demo-tag pf-print-corner-tag">{tagText}</span>
                         )}
