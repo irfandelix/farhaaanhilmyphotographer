@@ -19,8 +19,8 @@ export default function AdminDashboard() {
   const [savingPortfolioSettings, setSavingPortfolioSettings] = useState(false);
   const [portfolioForm, setPortfolioForm] = useState({
     heroSlidesFolder: '',
-    heroLeftStyle: { fit: 'cover', posY: 50, zoom: 100, caption: '' },
-    heroRightStyle: { fit: 'cover', posY: 50, zoom: 100, caption: '' },
+    heroLeftStyle: { fit: 'cover', posY: 50, zoom: 100, time: '06.15', caption: '' },
+    heroRightStyle: { fit: 'cover', posY: 50, zoom: 100, time: '06.30', caption: '' },
     worksFolders: { Wedding: '', Prewedding: '', Graduation: '', Studio: '' },
     worksStyle: { aspect: 'auto', focus: 'top' },
     filmRollFolder: '',
@@ -71,12 +71,14 @@ export default function AdminDashboard() {
             fit: pf.heroLeftStyle?.fit || 'cover',
             posY: pf.heroLeftStyle?.posY ?? 50,
             zoom: pf.heroLeftStyle?.zoom ?? 100,
+            time: pf.heroLeftStyle?.time ?? '06.15',
             caption: pf.heroLeftStyle?.caption || '',
           },
           heroRightStyle: {
             fit: pf.heroRightStyle?.fit || 'cover',
             posY: pf.heroRightStyle?.posY ?? 50,
             zoom: pf.heroRightStyle?.zoom ?? 100,
+            time: pf.heroRightStyle?.time ?? '06.30',
             caption: pf.heroRightStyle?.caption || '',
           },
           worksFolders: {
@@ -254,12 +256,14 @@ export default function AdminDashboard() {
             fit: pf.heroLeftStyle?.fit || 'cover',
             posY: pf.heroLeftStyle?.posY ?? 50,
             zoom: pf.heroLeftStyle?.zoom ?? 100,
+            time: pf.heroLeftStyle?.time ?? '06.15',
             caption: pf.heroLeftStyle?.caption || '',
           },
           heroRightStyle: {
             fit: pf.heroRightStyle?.fit || 'cover',
             posY: pf.heroRightStyle?.posY ?? 50,
             zoom: pf.heroRightStyle?.zoom ?? 100,
+            time: pf.heroRightStyle?.time ?? '06.30',
             caption: pf.heroRightStyle?.caption || '',
           },
           worksFolders: {
@@ -540,6 +544,18 @@ export default function AdminDashboard() {
                           value={st.zoom}
                           onChange={(e) => updateHeroSt({ zoom: Number(e.target.value) })}
                           style={{ width: '100%' }}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="form-label" style={{ fontSize: '0.76rem' }}>Jam / Teks Besar (kosongkan untuk sembunyikan)</label>
+                        <input
+                          type="text"
+                          placeholder="Cth: 06.15 / 16.45 / TOKYO"
+                          className="input-field"
+                          value={st.time}
+                          onChange={(e) => updateHeroSt({ time: e.target.value })}
+                          style={{ padding: '7px 10px', fontSize: '0.82rem' }}
                         />
                       </div>
 

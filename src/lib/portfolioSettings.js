@@ -9,6 +9,7 @@ export const DEFAULT_HERO_SLIDE_STYLE = {
   fit: 'cover', // 'cover' | 'contain'
   posY: 50, // 0..100
   zoom: 100, // 100..150
+  time: '', // empty hides clock; defaults provided per side when unset
   caption: '',
 };
 
@@ -19,8 +20,8 @@ export const DEFAULT_WORKS_STYLE = {
 
 export const DEFAULT_PORTFOLIO_SETTINGS = {
   heroSlidesFolder: '',
-  heroLeftStyle: { ...DEFAULT_HERO_SLIDE_STYLE },
-  heroRightStyle: { ...DEFAULT_HERO_SLIDE_STYLE },
+  heroLeftStyle: { ...DEFAULT_HERO_SLIDE_STYLE, time: STUDIO_PROFILE.heroReveal.time },
+  heroRightStyle: { ...DEFAULT_HERO_SLIDE_STYLE, time: PORTFOLIO_WORKS[0].time },
   worksFolders: {
     Wedding: '',
     Prewedding: '',
@@ -38,13 +39,14 @@ function clampInt(val, min, max, fallback) {
   return Math.min(max, Math.max(min, Math.round(n)));
 }
 
-export function normalizeHeroSlideStyle(raw) {
+export function normalizeHeroSlideStyle(raw, defaultTime = '') {
   const src = raw && typeof raw === 'object' ? raw : {};
   const fit = src.fit === 'contain' ? 'contain' : 'cover';
   const posY = clampInt(src.posY, 0, 100, DEFAULT_HERO_SLIDE_STYLE.posY);
   const zoom = clampInt(src.zoom, 100, 150, DEFAULT_HERO_SLIDE_STYLE.zoom);
+  const time = src.time === undefined ? defaultTime : String(src.time).trim().slice(0, 24);
   const caption = String(src.caption || '').trim().slice(0, 80);
-  return { fit, posY, zoom, caption };
+  return { fit, posY, zoom, time, caption };
 }
 
 export function normalizeWorksStyle(raw) {
@@ -176,8 +178,8 @@ export function normalizePortfolioSettings(raw) {
 
   return {
     heroSlidesFolder: String(src.heroSlidesFolder || '').trim(),
-    heroLeftStyle: normalizeHeroSlideStyle(src.heroLeftStyle),
-    heroRightStyle: normalizeHeroSlideStyle(src.heroRightStyle),
+    heroLeftStyle: normalizeHeroSlideStyle(src.heroLeftStyle, STUDIO_PROFILE.heroReveal.time),
+    heroRightStyle: normalizeHeroSlideStyle(src.heroRightStyle, PORTFOLIO_WORKS[0].time),
     worksFolders: {
       Wedding: normalizeWorkLinesText(rawWorks.Wedding),
       Prewedding: normalizeWorkLinesText(rawWorks.Prewedding),
@@ -265,7 +267,7 @@ export async function loadLivePortfolioData(rawPortfolioSettings) {
         src: driveCdnImageUrl(heroFiles[0].id, 1800),
         alt: cfg.heroLeftStyle.caption || cleanTitleFromFilename(heroFiles[0].name, STUDIO_PROFILE.heroReveal.alt),
         tag: 'FEATURED · DRIVE',
-        time: STUDIO_PROFILE.heroReveal.time,
+        time: cfg.heroLeftStyle.time,
         caption: cfg.heroLeftStyle.caption || cleanTitleFromFilename(heroFiles[0].name, STUDIO_PROFILE.heroReveal.caption),
         category: 'FEATURED',
         moodClass: 'pf-hero-mood-left',
@@ -276,7 +278,7 @@ export async function loadLivePortfolioData(rawPortfolioSettings) {
         src: STUDIO_PROFILE.heroReveal.src,
         alt: STUDIO_PROFILE.heroReveal.alt,
         tag: 'SAMPLE · SLIDE 01 (16:9)',
-        time: STUDIO_PROFILE.heroReveal.time,
+        time: cfg.heroLeftStyle.time,
         caption: cfg.heroLeftStyle.caption || STUDIO_PROFILE.heroReveal.caption,
         category: 'FEATURED',
         moodClass: 'pf-hero-mood-left',
@@ -289,7 +291,7 @@ export async function loadLivePortfolioData(rawPortfolioSettings) {
         src: driveCdnImageUrl(heroFiles[1].id, 1800),
         alt: cfg.heroRightStyle.caption || cleanTitleFromFilename(heroFiles[1].name, PORTFOLIO_WORKS[0].title),
         tag: 'HIGHLIGHT · DRIVE',
-        time: PORTFOLIO_WORKS[0].time,
+        time: cfg.heroRightStyle.time,
         caption: cfg.heroRightStyle.caption || cleanTitleFromFilename(heroFiles[1].name, PORTFOLIO_WORKS[0].title),
         category: 'HIGHLIGHT',
         moodClass: 'pf-hero-mood-right',
@@ -300,7 +302,7 @@ export async function loadLivePortfolioData(rawPortfolioSettings) {
         src: PORTFOLIO_WORKS[0].src,
         alt: PORTFOLIO_WORKS[0].title,
         tag: 'SAMPLE · SLIDE 03 (16:9)',
-        time: PORTFOLIO_WORKS[0].time,
+        time: cfg.heroRightStyle.time,
         caption: cfg.heroRightStyle.caption || `${PORTFOLIO_WORKS[0].title} · ${PORTFOLIO_WORKS[0].location}`,
         category: PORTFOLIO_WORKS[0].category.toUpperCase(),
         moodClass: 'pf-hero-mood-right',

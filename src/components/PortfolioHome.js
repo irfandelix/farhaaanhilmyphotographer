@@ -446,7 +446,9 @@ export default function PortfolioHome({ isAdmin = false, portfolio = null }) {
                 </div>
                 <div className="pf-hero-slide-hud">
                   <div>
-                    <div className="pf-reel-big-clock">{heroLeftSlide.time}</div>
+                    {heroLeftSlide.time && (
+                      <div className="pf-reel-big-clock">{heroLeftSlide.time}</div>
+                    )}
                     <div className="pf-reel-serif-place">{heroLeftSlide.caption}</div>
                   </div>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem', opacity: 0.82 }}>
@@ -499,7 +501,9 @@ export default function PortfolioHome({ isAdmin = false, portfolio = null }) {
                 </div>
                 <div className="pf-hero-slide-hud">
                   <div>
-                    <div className="pf-reel-big-clock">{heroRightSlide.time}</div>
+                    {heroRightSlide.time && (
+                      <div className="pf-reel-big-clock">{heroRightSlide.time}</div>
+                    )}
                     <div className="pf-reel-serif-place">{heroRightSlide.caption}</div>
                   </div>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem', opacity: 0.82 }}>
