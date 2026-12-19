@@ -15,6 +15,14 @@ export default function AdminDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showBankSettings, setShowBankSettings] = useState(false);
+  const [showPortfolioSettings, setShowPortfolioSettings] = useState(false);
+  const [savingPortfolioSettings, setSavingPortfolioSettings] = useState(false);
+  const [portfolioForm, setPortfolioForm] = useState({
+    heroSlidesFolder: '',
+    worksFolders: { Wedding: '', Prewedding: '', Graduation: '', Studio: '' },
+    filmRollFolder: '',
+    instagramReelsText: '',
+  });
   const [bankAccounts, setBankAccounts] = useState([
     {
       id: 'default',
@@ -51,6 +59,20 @@ export default function AdminDashboard() {
         setBankAccounts(settings.bankAccounts);
       } else if (settings) {
         setBankAccounts([{ id: 'default', ...settings, isDefault: true }]);
+      }
+      if (settings?.portfolio) {
+        const pf = settings.portfolio;
+        setPortfolioForm({
+          heroSlidesFolder: pf.heroSlidesFolder || '',
+          worksFolders: {
+            Wedding: pf.worksFolders?.Wedding || '',
+            Prewedding: pf.worksFolders?.Prewedding || '',
+            Graduation: pf.worksFolders?.Graduation || '',
+            Studio: pf.worksFolders?.Studio || '',
+          },
+          filmRollFolder: pf.filmRollFolder || '',
+          instagramReelsText: Array.isArray(pf.instagramReels) ? pf.instagramReels.join('\n') : '',
+        });
       }
       setLoading(false);
     }
@@ -189,6 +211,47 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleSavePortfolioSettings = async (e) => {
+    e.preventDefault();
+    setSavingPortfolioSettings(true);
+    const res = await updateStudioSettings({
+      portfolio: {
+        heroSlidesFolder: portfolioForm.heroSlidesFolder,
+        worksFolders: portfolioForm.worksFolders,
+        filmRollFolder: portfolioForm.filmRollFolder,
+        instagramReels: portfolioForm.instagramReelsText,
+      },
+    });
+    setSavingPortfolioSettings(false);
+    if (res?.success) {
+      if (res.settings?.portfolio) {
+        const pf = res.settings.portfolio;
+        setPortfolioForm({
+          heroSlidesFolder: pf.heroSlidesFolder || '',
+          worksFolders: {
+            Wedding: pf.worksFolders?.Wedding || '',
+            Prewedding: pf.worksFolders?.Prewedding || '',
+            Graduation: pf.worksFolders?.Graduation || '',
+            Studio: pf.worksFolders?.Studio || '',
+          },
+          filmRollFolder: pf.filmRollFolder || '',
+          instagramReelsText: Array.isArray(pf.instagramReels) ? pf.instagramReels.join('\n') : '',
+        });
+      }
+      setShowPortfolioSettings(false);
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: 'Setting portofolio disimpan',
+        showConfirmButton: false,
+        timer: 2000,
+      });
+    } else {
+      Swal.fire('Gagal', res?.error || 'Tidak dapat menyimpan setting portofolio.', 'error');
+    }
+  };
+
   return (
     <main style={{ padding: '20px 16px', maxWidth: '1000px', margin: '0 auto' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
@@ -196,7 +259,21 @@ export default function AdminDashboard() {
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button
             type="button"
-            onClick={() => setShowBankSettings((v) => !v)}
+            onClick={() => {
+              setShowPortfolioSettings((v) => !v);
+              setShowBankSettings(false);
+            }}
+            className="btn-secondary"
+            style={{ padding: '10px 16px', fontSize: '0.92rem' }}
+          >
+            Setting Portofolio
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShowBankSettings((v) => !v);
+              setShowPortfolioSettings(false);
+            }}
             className="btn-secondary"
             style={{ padding: '10px 16px', fontSize: '0.92rem' }}
           >
@@ -295,6 +372,94 @@ export default function AdminDashboard() {
               </button>
               <button type="submit" className="btn-primary" style={{ backgroundColor: '#15803d', borderColor: '#15803d' }} disabled={savingBankSettings}>
                 {savingBankSettings ? 'Menyimpan...' : 'Simpan Daftar Rekening'}
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
+
+      {showPortfolioSettings && (
+        <form onSubmit={handleSavePortfolioSettings} className="studio-card" style={{ padding: '18px', marginBottom: '24px', borderColor: 'var(--border-strong)' }}>
+          <div style={{ fontWeight: '700', fontSize: '1rem', color: 'var(--primary)', marginBottom: '4px' }}>
+            Pengaturan Portofolio (Google Drive &amp; Instagram Reels)
+          </div>
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
+            Tempel link folder Google Drive (set akses &ldquo;Siapa saja yang memiliki link bisa melihat&rdquo;). Foto dimuat langsung dari Google Drive tanpa membebani Vercel. Kolom yang dikosongkan akan tetap memakai tampilan contoh.
+          </p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px', marginBottom: '14px' }}>
+            <div>
+              <label className="form-label" style={{ fontSize: '0.82rem' }}>Folder Hero (Slide Kiri &amp; Kanan)</label>
+              <input
+                type="text"
+                placeholder="https://drive.google.com/drive/folders/..."
+                className="input-field"
+                value={portfolioForm.heroSlidesFolder}
+                onChange={(e) => setPortfolioForm((prev) => ({ ...prev, heroSlidesFolder: e.target.value }))}
+              />
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '3px' }}>
+                Foto ke-1 jadi Slide Kiri, foto ke-2 jadi Slide Kanan (rasio 16:9).
+              </div>
+            </div>
+
+            <div>
+              <label className="form-label" style={{ fontSize: '0.82rem' }}>Folder Rol Film 35mm (Tentang)</label>
+              <input
+                type="text"
+                placeholder="https://drive.google.com/drive/folders/..."
+                className="input-field"
+                value={portfolioForm.filmRollFolder}
+                onChange={(e) => setPortfolioForm((prev) => ({ ...prev, filmRollFolder: e.target.value }))}
+              />
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '3px' }}>
+                Menampilkan hingga 10 foto di strip rol film FH 400.
+              </div>
+            </div>
+
+            {['Wedding', 'Prewedding', 'Graduation', 'Studio'].map((cat) => (
+              <div key={cat}>
+                <label className="form-label" style={{ fontSize: '0.82rem' }}>Folder Karya: {cat}</label>
+                <input
+                  type="text"
+                  placeholder="https://drive.google.com/drive/folders/..."
+                  className="input-field"
+                  value={portfolioForm.worksFolders[cat]}
+                  onChange={(e) =>
+                    setPortfolioForm((prev) => ({
+                      ...prev,
+                      worksFolders: { ...prev.worksFolders, [cat]: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+            ))}
+          </div>
+
+          <div style={{ marginBottom: '16px' }}>
+            <label className="form-label" style={{ fontSize: '0.82rem' }}>Link Instagram Reels (Format 9:16, 1 link per baris)</label>
+            <textarea
+              rows={3}
+              placeholder={'https://www.instagram.com/reel/XXXXXXXXXXX/\nhttps://www.instagram.com/reel/YYYYYYYYYYY/'}
+              className="input-field"
+              style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', resize: 'vertical' }}
+              value={portfolioForm.instagramReelsText}
+              onChange={(e) => setPortfolioForm((prev) => ({ ...prev, instagramReelsText: e.target.value }))}
+            />
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '3px' }}>
+              Pastikan akun Instagram bersifat publik. Maksimal 12 link Reels.
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <Link href="/" className="btn-secondary" style={{ fontSize: '0.86rem' }}>
+              Lihat Halaman Depan
+            </Link>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button type="button" className="btn-secondary" onClick={() => setShowPortfolioSettings(false)}>
+                Tutup
+              </button>
+              <button type="submit" className="btn-primary" style={{ backgroundColor: '#15803d', borderColor: '#15803d' }} disabled={savingPortfolioSettings}>
+                {savingPortfolioSettings ? 'Menyimpan...' : 'Simpan Setting Portofolio'}
               </button>
             </div>
           </div>

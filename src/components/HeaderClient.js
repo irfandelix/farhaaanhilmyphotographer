@@ -7,6 +7,9 @@ import LogoutButton from '@/components/LogoutButton';
 
 export default function HeaderClient({ isAdmin }) {
   const pathname = usePathname();
+  if (pathname === '/') {
+    return null;
+  }
   const isAdminRoute = pathname?.startsWith('/admin');
   const showLogout = isAdmin && isAdminRoute;
   const targetHref = isAdmin && isAdminRoute ? '/admin' : '/';

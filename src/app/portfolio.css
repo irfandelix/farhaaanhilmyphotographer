@@ -1,0 +1,1590 @@
+/* Video-Matched Editorial Portfolio (Deep Studio Navy #15103a & Crisp White) */
+
+.pf-root {
+  --pf-navy: #15103a;
+  --pf-navy-deep: #0c0826;
+  --pf-navy-mid: #1f1952;
+  --pf-navy-muted: #c6c2df;
+  --pf-paper: #f5f4f0;
+  --pf-white: #ffffff;
+  --pf-ink: #15103a;
+  --pf-ink-soft: #4e4d63;
+  --pf-hairline-dark: rgba(255, 255, 255, 0.14);
+  --pf-hairline-light: #dfddd5;
+  --pf-accent: #f97316;
+  --pf-cta: #d9480f;
+  --pf-cta-hover: #b83708;
+  --pf-serif: 'Cormorant Garamond', Georgia, serif;
+
+  background-color: var(--pf-paper);
+  color: var(--pf-ink);
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+.pf-container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ==========================================================================
+   MINIMAL FLOATING TOP NAV (Matches Video 00:12 - Transparent, Clean, Zero Clutter)
+   ========================================================================== */
+.pf-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  background: linear-gradient(to bottom, rgba(12, 8, 38, 0.72) 0%, rgba(12, 8, 38, 0) 100%);
+}
+
+.pf-nav-scrolled {
+  background: rgba(21, 16, 58, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pf-nav-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pf-brand-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.pf-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pf-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.pf-nav-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.pf-nav-admin-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 16px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.pf-nav-admin-link:hover {
+  background: var(--pf-cta);
+  border-color: var(--pf-cta);
+}
+
+/* ==========================================================================
+   SCENE 1: FULLSCREEN HERO — 3 SEAMLESS SLIDES (CENTER COVER DEFAULT)
+   ========================================================================== */
+.pf-hero-stage {
+  position: relative;
+  height: 100dvh;
+  min-height: 620px;
+  max-height: 980px;
+  width: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse 80% 60% at 50% 45%, #211a57 0%, #15103a 56%, #0c0824 100%);
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.pf-hero-stage:active {
+  cursor: grabbing;
+}
+
+.pf-hero-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.pf-hero-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+.pf-hero-slide-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.65s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.pf-hero-slide-dim {
+  opacity: 0.42;
+  transform: scale(0.965);
+}
+
+.pf-hero-slide-cover {
+  padding: 86px 32px 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: #ffffff;
+}
+
+/* Alpha-masked showcase layer: edges dissolve to 0% opacity so zero vertical seam can appear */
+.pf-hero-slide-photo .pf-demo-frame {
+  padding-top: 84px;
+  padding-left: 48px;
+}
+
+.pf-hero-photo-blend {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.7) 14%,
+    #000000 26%,
+    #000000 74%,
+    rgba(0, 0, 0, 0.7) 86%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.7) 14%,
+    #000000 26%,
+    #000000 74%,
+    rgba(0, 0, 0, 0.7) 86%,
+    transparent 100%
+  );
+}
+
+.pf-hero-mood-left {
+  background: radial-gradient(
+    ellipse 52% 48% at 50% 45%,
+    rgba(249, 115, 22, 0.2) 0%,
+    rgba(36, 29, 96, 0.36) 48%,
+    transparent 74%
+  );
+}
+
+.pf-hero-mood-right {
+  background: radial-gradient(
+    ellipse 52% 48% at 50% 45%,
+    rgba(165, 180, 252, 0.18) 0%,
+    rgba(36, 29, 96, 0.36) 48%,
+    transparent 74%
+  );
+}
+
+.pf-hero-slide-hud {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 4;
+  padding: 36px 36px 96px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  color: #ffffff;
+}
+
+.pf-hero-centerpiece {
+  position: relative;
+  max-width: 1180px;
+  width: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Giant Background Brand Name (Matches Giant BAGAS in Video 00:12) */
+.pf-hero-wordmark-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(370px, 58vh, 520px);
+}
+
+.pf-hero-brand-lockup {
+  position: relative;
+  display: inline-block;
+}
+
+.pf-hero-giant-text {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 11.2vw, 10.6rem);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  color: rgba(255, 255, 255, 0.94);
+  text-align: center;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Borderless Cutout Subject Floating Over Brand Name */
+.pf-hero-portrait-overlap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -48%);
+  z-index: 2;
+  width: clamp(264px, 31.2vw, 420px);
+  aspect-ratio: 760 / 935;
+  pointer-events: none;
+  filter: drop-shadow(0 24px 44px rgba(8, 5, 24, 0.72));
+}
+
+.pf-hero-portrait-overlap .pf-img-full {
+  object-fit: contain;
+}
+
+/* Large Italic Serif Signature Anchored Directly Beneath "...HILMY" */
+.pf-hero-serif-sig {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 3;
+  font-family: var(--pf-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(2.1rem, 5.2vw, 4.4rem);
+  line-height: 1;
+  color: var(--pf-accent);
+  text-shadow: 0 6px 24px rgba(12, 8, 38, 0.75);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.pf-hero-subcopy {
+  text-align: center;
+  margin-top: 12px;
+}
+
+.pf-hero-tagline-line {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.7vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+}
+
+.pf-hero-location-line {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--pf-navy-muted);
+  margin-top: 4px;
+  letter-spacing: 0.08em;
+}
+
+/* Bottom Slide Controls Bar (Stationary Subtle Bottom Scrim — Zero Moving Seam) */
+.pf-hero-footer-wrap {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 12;
+  padding: 56px 32px 20px;
+  background: linear-gradient(to top, rgba(12, 8, 36, 0.85) 0%, rgba(12, 8, 36, 0) 100%);
+  pointer-events: none;
+}
+
+.pf-hero-footer-bar {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--pf-hairline-dark);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--pf-navy-muted);
+  pointer-events: auto;
+}
+
+.pf-hero-slide-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pf-slide-arrow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.pf-slide-arrow-btn:hover:not(:disabled) {
+  background: var(--pf-cta);
+  border-color: var(--pf-cta);
+}
+
+.pf-slide-arrow-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.pf-slide-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pf-slide-dot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  padding: 0 4px;
+}
+
+.pf-slide-dot-pill {
+  display: block;
+  height: 4px;
+  width: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  transition: width 0.22s ease, background-color 0.22s ease;
+}
+
+.pf-slide-dot-btn[aria-current='true'] .pf-slide-dot-pill {
+  width: 28px;
+  background: var(--pf-accent);
+}
+
+/* ==========================================================================
+   SCENE 2: SCATTERED WHITE-BORDERED WORKS ("KARYA" Video 00:19-00:20)
+   ========================================================================== */
+.pf-works-section {
+  background: var(--pf-paper);
+  padding: 80px 0 120px;
+  position: relative;
+}
+
+.pf-giant-word-bg {
+  font-family: var(--font-display);
+  font-size: clamp(4.8rem, 18vw, 15.5rem);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+  color: rgba(21, 16, 58, 0.085);
+  text-align: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+.pf-works-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: -18px;
+  margin-bottom: 48px;
+  position: relative;
+  z-index: 2;
+}
+
+.pf-cat-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pf-cat-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.pf-cat-tab {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--pf-ink-soft);
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.pf-cat-tab:hover {
+  color: var(--pf-navy);
+  background: rgba(21, 16, 58, 0.06);
+}
+
+.pf-cat-tab-active {
+  background: var(--pf-navy);
+  color: #ffffff;
+}
+
+.pf-cat-tab-active:hover {
+  background: var(--pf-navy);
+  color: #ffffff;
+}
+
+/* Staggered Magazine Prints (Thin White Photo Mat Border like Video 00:19-00:20) */
+.pf-scatter-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 32px;
+  row-gap: 44px;
+  align-items: start;
+}
+
+.pf-gallery-print {
+  --card-p: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  color: var(--pf-ink);
+  width: 100%;
+  will-change: transform;
+}
+
+.pf-print-mat {
+  width: 100%;
+  background: #ffffff;
+  padding: 8px;
+  box-shadow: 0 18px 44px rgba(21, 16, 58, 0.11);
+  border: 1px solid rgba(21, 16, 58, 0.08);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.pf-gallery-print:hover .pf-print-mat {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 56px rgba(21, 16, 58, 0.16);
+}
+
+.pf-print-img-wrap {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Inner photo layer glides visibly inside each white-matted frame on scroll */
+.pf-photo-parallax-inner {
+  position: absolute;
+  inset: -18% 0;
+  width: 100%;
+  height: 136%;
+  transform: translate3d(0, calc(var(--card-p, 0) * -13%), 0);
+  will-change: transform;
+}
+
+.pf-print-corner-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+}
+
+/* Per-photo column parallax: left & right photos glide past each other at distinct speeds */
+.pf-span-wide {
+  grid-column: span 7;
+  transform: translate3d(0, calc(var(--card-p, 0) * -28px), 0);
+}
+.pf-span-wide .pf-print-img-wrap {
+  aspect-ratio: 16 / 10;
+}
+
+.pf-span-tall {
+  grid-column: span 5;
+  margin-top: 56px;
+  transform: translate3d(0, calc(var(--card-p, 0) * 84px), 0);
+}
+.pf-span-tall .pf-print-img-wrap {
+  aspect-ratio: 4 / 5;
+}
+
+.pf-span-std {
+  grid-column: span 6;
+  transform: translate3d(0, calc(var(--card-p, 0) * -24px), 0);
+}
+.pf-span-std:nth-child(even) {
+  margin-top: 40px;
+  transform: translate3d(0, calc(var(--card-p, 0) * 76px), 0);
+}
+.pf-span-std .pf-print-img-wrap {
+  aspect-ratio: 4 / 3;
+}
+
+.pf-print-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 2px 2px 0;
+}
+
+.pf-print-name {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--pf-navy);
+}
+
+.pf-print-loc {
+  font-family: var(--pf-serif);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--pf-ink-soft);
+}
+
+/* ==========================================================================
+   SCENE 3: DEDICATED "REEL" VERTICAL 9:16 STAGE (Instagram Reels & Fallback)
+   ========================================================================== */
+.pf-reel-section {
+  background: var(--pf-white);
+  padding: 76px 0 96px;
+  border-top: 1px solid var(--pf-hairline-light);
+}
+
+.pf-reel-wrapper {
+  max-width: 1080px;
+  margin: 0 auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pf-reel-giant-behind {
+  font-family: var(--font-display);
+  font-size: clamp(4.8rem, 15vw, 12.5rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: rgba(21, 16, 58, 0.1);
+  text-align: center;
+  margin-bottom: clamp(-24px, -3.2vw, -44px);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 3 Side-by-Side 9:16 Vertical Reel Cards on Desktop, Swipeable Row on Mobile */
+.pf-reel-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 24px;
+}
+
+.pf-reel-card {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pf-reel-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--pf-navy-deep);
+  box-shadow: 0 24px 60px rgba(21, 16, 58, 0.2);
+  border: 1px solid rgba(21, 16, 58, 0.12);
+}
+
+.pf-reel-screen-ig {
+  background: #ffffff;
+  aspect-ratio: auto;
+  height: 575px;
+}
+
+.pf-reel-ig-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #ffffff;
+}
+
+.pf-reel-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.pf-reel-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* Exact Video 00:21 Center Round Orange-Red "Putar" Button */
+.pf-reel-play-orb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 11;
+  transform: translate(-50%, -50%);
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--pf-cta);
+  color: #ffffff;
+  border: none;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 14px 36px rgba(217, 72, 15, 0.45);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.pf-reel-play-orb:hover {
+  transform: translate(-50%, -50%) scale(1.07);
+  background: var(--pf-cta-hover);
+}
+
+/* Top-Right White Pill Controls When Playing (Matches Video 00:22 "Tutup") */
+.pf-reel-top-pills {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 13;
+  display: flex;
+  gap: 8px;
+}
+
+.pf-reel-white-pill {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--pf-navy);
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.pf-reel-white-pill:hover {
+  background: #ffffff;
+}
+
+/* Bottom-Left Giant Clock + Italic Location (Matches Video 00:22 "05.40 Borobudur") */
+.pf-reel-overlay-meta {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 10;
+  padding: 32px 28px 22px;
+  background: linear-gradient(to top, rgba(12, 8, 38, 0.86) 0%, rgba(12, 8, 38, 0) 100%);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: #ffffff;
+}
+
+.pf-reel-clock-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.pf-reel-big-clock {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 6.2vw, 4.6rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.pf-reel-serif-place {
+  font-family: var(--pf-serif);
+  font-style: italic;
+  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.pf-reel-caption-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--pf-ink-soft);
+}
+
+.pf-reel-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.pf-reel-nav-btn {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--pf-navy);
+  color: #ffffff;
+  border: 1px solid var(--pf-navy);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: background-color 0.18s ease;
+}
+
+.pf-reel-nav-btn:hover {
+  background: var(--pf-cta);
+  border-color: var(--pf-cta);
+}
+
+.pf-reel-ig-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--pf-paper);
+  color: var(--pf-navy);
+  border: 1px solid var(--pf-hairline-light);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.pf-reel-ig-link:hover {
+  border-color: var(--pf-navy);
+}
+
+/* Lightbox Modal for Works Prints */
+.pf-lightbox-card {
+  position: relative;
+  width: min(92vw, 960px);
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #ffffff;
+}
+
+.pf-lightbox-img {
+  width: 100%;
+  max-height: 76dvh;
+  object-fit: contain;
+  border-radius: 10px;
+  background: var(--pf-navy-deep);
+}
+
+/* ==========================================================================
+   SCENE 4: DEEP NAVY STORY + REALISTIC 35MM FILM CANISTER & PULLABLE STRIP
+   ========================================================================== */
+.pf-story-section {
+  background: linear-gradient(180deg, #15103a 0%, #100c2d 100%);
+  color: #ffffff;
+  padding: 72px 0 96px;
+}
+
+.pf-story-top-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  margin-bottom: 52px;
+  border-bottom: 1px solid var(--pf-hairline-dark);
+  font-size: 0.8rem;
+  color: var(--pf-navy-muted);
+}
+
+.pf-story-layout {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.pf-story-giant-name {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 6.4vw, 5.2rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+.pf-story-serif-sub {
+  font-family: var(--pf-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.55rem, 3vw, 2.4rem);
+  color: var(--pf-accent);
+  margin-top: -6px;
+  margin-bottom: 24px;
+}
+
+.pf-story-body {
+  font-size: 0.98rem;
+  line-height: 1.75;
+  color: var(--pf-navy-muted);
+  max-width: 50ch;
+  margin-bottom: 14px;
+}
+
+.pf-story-footer-cols {
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1px solid var(--pf-hairline-dark);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.pf-story-col-k {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.56);
+  margin-bottom: 4px;
+}
+
+.pf-story-col-v {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* Realistic Cylindrical 35mm Film Canister + Celluloid Strip (Video 00:27-00:33) */
+.pf-roll-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pf-roll-tilted {
+  transform: rotate(-2.5deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 340px;
+}
+
+.pf-canister-3d {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  position: relative;
+  z-index: 3;
+}
+
+.pf-canister-spool {
+  width: 22px;
+  height: 54px;
+  background: linear-gradient(180deg, #3c3a4f 0%, #171526 55%, #090812 100%);
+  border-radius: 5px 0 0 5px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.pf-canister-cap {
+  width: 12px;
+  height: 92px;
+  background: linear-gradient(180deg, #525066 0%, #1c1a2e 60%, #0d0b1a 100%);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.pf-canister-body {
+  flex: 1;
+  height: 86px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f0f6 42%, #d5d2e3 100%);
+  color: var(--pf-navy);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border-top: 2px solid #ffffff;
+  border-bottom: 3px solid var(--pf-accent);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.48);
+}
+
+.pf-canister-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--pf-ink-soft);
+}
+
+.pf-canister-title {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--pf-navy);
+  text-align: right;
+}
+
+/* Pullable Black Celluloid Strip with Rectangular Sprockets (Hidden Scrollbar) */
+.pf-celluloid-viewport {
+  width: 82%;
+  height: 390px;
+  margin-top: -2px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #08070d;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.18);
+  cursor: grab;
+  user-select: none;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+  scrollbar-width: none;
+}
+
+.pf-celluloid-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.pf-celluloid-viewport:active {
+  cursor: grabbing;
+}
+
+.pf-celluloid-strip {
+  padding: 14px 28px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  /* Crisp Rectangular 35mm Sprocket Holes Left & Right */
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 8px,
+      rgba(255, 255, 255, 0.24) 8px,
+      rgba(255, 255, 255, 0.24) 17px,
+      transparent 17px,
+      transparent 28px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 8px,
+      rgba(255, 255, 255, 0.24) 8px,
+      rgba(255, 255, 255, 0.24) 17px,
+      transparent 17px,
+      transparent 28px
+    );
+  background-size: 9px 100%, 9px 100%;
+  background-position: 8px 0, calc(100% - 8px) 0;
+  background-repeat: no-repeat;
+}
+
+.pf-celluloid-item {
+  width: 100%;
+}
+
+.pf-celluloid-frame {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.pf-celluloid-code {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--pf-accent);
+  margin-top: 6px;
+  margin-bottom: 4px;
+}
+
+.pf-roll-hint {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--pf-navy-muted);
+}
+
+.pf-roll-mini-btn {
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.pf-roll-mini-btn:hover {
+  background: var(--pf-cta);
+  border-color: var(--pf-cta);
+}
+
+.pf-only-mobile-arrow {
+  display: none;
+}
+
+.pf-only-desktop-arrow {
+  display: inline;
+}
+
+/* ==========================================================================
+   SCENE 5: CLOSING CINEMATIC POSTER ("AYO MOTRET" Video 00:34-00:35)
+   ========================================================================== */
+.pf-closing-section {
+  background: var(--pf-paper);
+  padding: 112px 0;
+  text-align: center;
+}
+
+.pf-closing-giant-text {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 9.6vw, 8rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: var(--pf-navy);
+}
+
+.pf-closing-serif-overlap {
+  font-family: var(--pf-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.65rem, 3.6vw, 3rem);
+  color: var(--pf-cta);
+  margin-top: -10px;
+  margin-bottom: 28px;
+}
+
+.pf-closing-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.pf-btn-cta-orange {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  background: var(--pf-cta);
+  color: #ffffff;
+  border: 1px solid var(--pf-cta);
+  font-size: 0.94rem;
+  font-weight: 600;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.pf-btn-cta-orange:hover {
+  background: var(--pf-cta-hover);
+  transform: translateY(-1px);
+}
+
+.pf-btn-cta-navy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  background: var(--pf-navy);
+  color: #ffffff;
+  border: 1px solid var(--pf-navy);
+  font-size: 0.94rem;
+  font-weight: 600;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.pf-btn-cta-navy:hover {
+  background: var(--pf-navy-deep);
+  transform: translateY(-1px);
+}
+
+.pf-closing-note {
+  margin-top: 18px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--pf-ink-soft);
+}
+
+/* ==========================================================================
+   ARTISTIC STUDIO PLACEHOLDER MOODS (Clean, Cinematic, Honest Corner Tag)
+   ========================================================================== */
+.pf-img-full {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pf-demo-frame {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 12px;
+}
+
+.pf-demo-tag {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: rgba(12, 8, 38, 0.66);
+  color: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* Distinct Studio Light-Study Gradients (No Generic Blue-Purple Slop) */
+.pf-mood-0 {
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(255, 255, 255, 0.24) 0%, transparent 56%),
+    linear-gradient(160deg, #272159 0%, #141038 55%, #09061d 100%);
+}
+.pf-mood-1 {
+  background:
+    radial-gradient(circle at 72% 30%, rgba(249, 115, 22, 0.42) 0%, transparent 54%),
+    linear-gradient(170deg, #1b2448 0%, #121733 58%, #0a0c1f 100%);
+}
+.pf-mood-2 {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 241, 214, 0.34) 0%, transparent 52%),
+    linear-gradient(155deg, #2f3b5c 0%, #1a213b 58%, #0f1326 100%);
+}
+.pf-mood-3 {
+  background:
+    radial-gradient(circle at 65% 22%, rgba(236, 232, 222, 0.35) 0%, transparent 50%),
+    linear-gradient(165deg, #24233d 0%, #151428 60%, #0b0a17 100%);
+}
+.pf-mood-4 {
+  background:
+    radial-gradient(circle at 40% 68%, rgba(249, 115, 22, 0.28) 0%, transparent 55%),
+    linear-gradient(145deg, #1e2845 0%, #141930 55%, #0b0e1c 100%);
+}
+.pf-mood-5 {
+  background:
+    radial-gradient(circle at 52% 28%, rgba(255, 255, 255, 0.22) 0%, transparent 54%),
+    linear-gradient(180deg, #322f52 0%, #1a1738 55%, #0d0b21 100%);
+}
+
+/* Footer */
+.pf-footer {
+  background: var(--pf-navy);
+  color: var(--pf-navy-muted);
+  border-top: 3px solid var(--pf-accent);
+  padding: 22px 0 28px;
+  font-size: 0.82rem;
+}
+
+.pf-footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Floating White & Navy Admin Login Modal */
+.pf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(12, 8, 38, 0.76);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.pf-modal-card {
+  width: 100%;
+  max-width: 400px;
+  background: #ffffff;
+  color: var(--pf-navy);
+  border-top: 4px solid var(--pf-accent);
+  border-radius: 14px;
+  padding: 26px 22px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+/* Tablet */
+@media (max-width: 960px) {
+  .pf-span-wide,
+  .pf-span-tall,
+  .pf-span-std {
+    grid-column: span 6;
+    margin-top: 0;
+  }
+
+  .pf-story-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+
+  /* Horizontal ("tidur") 35mm Film Roll on Tablet & Mobile — zero scroll-hijack */
+  .pf-roll-stage {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .pf-roll-tilted {
+    transform: none;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .pf-canister-3d {
+    flex-direction: column;
+    width: 78px;
+    flex-shrink: 0;
+  }
+
+  .pf-canister-spool {
+    width: 44px;
+    height: 16px;
+    border-radius: 5px 5px 0 0;
+    background: linear-gradient(90deg, #3c3a4f 0%, #171526 55%, #090812 100%);
+  }
+
+  .pf-canister-cap {
+    width: 78px;
+    height: 10px;
+    background: linear-gradient(90deg, #525066 0%, #1c1a2e 60%, #0d0b1a 100%);
+  }
+
+  .pf-canister-body {
+    width: 72px;
+    height: auto;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px 6px;
+    background: linear-gradient(90deg, #ffffff 0%, #f1f0f6 42%, #d5d2e3 100%);
+    border-top: none;
+    border-bottom: none;
+    border-left: 2px solid #ffffff;
+    border-right: 3px solid var(--pf-accent);
+  }
+
+  .pf-canister-meta {
+    font-size: 0.66rem;
+    text-align: center;
+  }
+
+  .pf-canister-title {
+    font-size: 1.25rem;
+    text-align: center;
+  }
+
+  .pf-celluloid-viewport {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    height: 224px;
+    margin-top: 0;
+    margin-left: -2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    border-right: 2px solid rgba(255, 255, 255, 0.18);
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pf-celluloid-strip {
+    flex-direction: row;
+    align-items: center;
+    width: max-content;
+    height: 100%;
+    padding: 24px 18px 22px 16px;
+    gap: 14px;
+    /* Crisp Rectangular 35mm Sprocket Holes Running Along Top & Bottom */
+    background-image:
+      repeating-linear-gradient(
+        to right,
+        transparent 0px,
+        transparent 8px,
+        rgba(255, 255, 255, 0.24) 8px,
+        rgba(255, 255, 255, 0.24) 17px,
+        transparent 17px,
+        transparent 28px
+      ),
+      repeating-linear-gradient(
+        to right,
+        transparent 0px,
+        transparent 8px,
+        rgba(255, 255, 255, 0.24) 8px,
+        rgba(255, 255, 255, 0.24) 17px,
+        transparent 17px,
+        transparent 28px
+      );
+    background-size: 100% 9px, 100% 9px;
+    background-position: 0 7px, 0 calc(100% - 7px);
+    background-repeat: no-repeat;
+  }
+
+  .pf-celluloid-item {
+    flex: 0 0 185px;
+    width: 185px;
+    scroll-snap-align: start;
+  }
+
+  .pf-celluloid-code {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pf-only-mobile-arrow {
+    display: inline;
+  }
+
+  .pf-only-desktop-arrow {
+    display: none;
+  }
+
+  .pf-reel-grid {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 4px 4px 14px;
+    gap: 16px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .pf-reel-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pf-reel-grid:active {
+    cursor: grabbing;
+  }
+
+  .pf-reel-card {
+    flex: 0 0 290px;
+    scroll-snap-align: center;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .pf-container {
+    padding: 0 16px;
+  }
+
+  .pf-nav-inner {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .pf-brand-word {
+    font-size: 0.8rem;
+    gap: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  .pf-nav-links {
+    gap: 2px;
+  }
+
+  .pf-nav-link {
+    padding: 6px 8px;
+    font-size: 0.78rem;
+  }
+
+  .pf-nav-admin-link {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+
+  .pf-cat-tabs {
+    width: 100%;
+    gap: 2px;
+  }
+
+  .pf-cat-tab {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+  }
+
+  .pf-hide-mobile {
+    display: none;
+  }
+
+  .pf-hero-slide-cover {
+    padding: 76px 16px 96px;
+  }
+
+  .pf-hero-footer-wrap {
+    padding: 0 16px 16px;
+  }
+
+  .pf-hero-slide-hud {
+    padding: 28px 16px 96px;
+  }
+
+  .pf-hero-footer-bar {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+  }
+
+  .pf-hero-footer-meta {
+    display: none;
+  }
+
+  .pf-span-wide,
+  .pf-span-tall,
+  .pf-span-std,
+  .pf-span-std:nth-child(even) {
+    grid-column: span 12;
+    margin-top: 0;
+    transform: none;
+  }
+
+  .pf-story-footer-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .pf-reel-card {
+    flex: 0 0 82%;
+    max-width: 310px;
+  }
+
+  .pf-reel-screen-ig {
+    height: 540px;
+  }
+
+  .pf-reel-play-orb {
+    width: 68px;
+    height: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-hero-track,
+  .pf-hero-slide-inner,
+  .pf-reel-track {
+    transition: none !important;
+  }
+
+  .pf-span-wide,
+  .pf-span-tall,
+  .pf-span-std,
+  .pf-photo-parallax-inner {
+    transform: none !important;
+  }
+}

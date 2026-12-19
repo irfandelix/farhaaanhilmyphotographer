@@ -1,3 +1,5 @@
+import { DEFAULT_PORTFOLIO_SETTINGS, normalizePortfolioSettings } from '@/lib/portfolioSettings';
+
 export const DEFAULT_BANK_INFO = {
   bankName: 'Bank Syariah Indonesia (BSI)',
   bankAccountNumber: '7198894383',
@@ -50,11 +52,13 @@ export async function getStudioSettingsData(db) {
       bankAccountNumber: defaultAccount.bankAccountNumber,
       bankAccountHolder: defaultAccount.bankAccountHolder,
       bankAccounts,
+      portfolio: normalizePortfolioSettings(data.portfolio),
     };
   } catch {
     return {
       ...DEFAULT_BANK_INFO,
       bankAccounts: [{ id: 'default', ...DEFAULT_BANK_INFO, isDefault: true }],
+      portfolio: DEFAULT_PORTFOLIO_SETTINGS,
     };
   }
 }
