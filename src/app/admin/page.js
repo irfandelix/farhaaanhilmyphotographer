@@ -384,12 +384,12 @@ export default function AdminDashboard() {
             Pengaturan Portofolio (Google Drive &amp; Instagram Reels)
           </div>
           <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-            Tempel link folder Google Drive (set akses &ldquo;Siapa saja yang memiliki link bisa melihat&rdquo;). Foto dimuat langsung dari Google Drive tanpa membebani Vercel. Kolom yang dikosongkan akan tetap memakai tampilan contoh.
+            Hero &amp; Rol Film 35mm wajib memakai folder Google Drive (set akses &ldquo;Siapa saja yang memiliki link bisa melihat&rdquo;). Bagian Works boleh memakai folder Google Drive, link post Instagram, atau gabungan keduanya (maksimal 6 link Instagram di Works agar halaman tetap ringan).
           </p>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px', marginBottom: '14px' }}>
             <div>
-              <label className="form-label" style={{ fontSize: '0.82rem' }}>Folder Hero (Slide Kiri &amp; Kanan)</label>
+              <label className="form-label" style={{ fontSize: '0.82rem' }}>Folder Hero — Slide Kiri &amp; Kanan (Wajib Google Drive)</label>
               <input
                 type="text"
                 placeholder="https://drive.google.com/drive/folders/..."
@@ -403,7 +403,7 @@ export default function AdminDashboard() {
             </div>
 
             <div>
-              <label className="form-label" style={{ fontSize: '0.82rem' }}>Folder Rol Film 35mm (Tentang)</label>
+              <label className="form-label" style={{ fontSize: '0.82rem' }}>Folder Rol Film 35mm — About (Wajib Google Drive)</label>
               <input
                 type="text"
                 placeholder="https://drive.google.com/drive/folders/..."
@@ -418,11 +418,12 @@ export default function AdminDashboard() {
 
             {['Wedding', 'Prewedding', 'Graduation', 'Studio'].map((cat) => (
               <div key={cat}>
-                <label className="form-label" style={{ fontSize: '0.82rem' }}>Folder Karya: {cat}</label>
-                <input
-                  type="text"
-                  placeholder="https://drive.google.com/drive/folders/..."
+                <label className="form-label" style={{ fontSize: '0.82rem' }}>Works: {cat} (Google Drive / Instagram)</label>
+                <textarea
+                  rows={2}
+                  placeholder={'https://drive.google.com/drive/folders/...\nhttps://www.instagram.com/p/.../'}
                   className="input-field"
+                  style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', resize: 'vertical' }}
                   value={portfolioForm.worksFolders[cat]}
                   onChange={(e) =>
                     setPortfolioForm((prev) => ({
@@ -431,6 +432,9 @@ export default function AdminDashboard() {
                     }))
                   }
                 />
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '3px' }}>
+                  Boleh 1 link per baris (folder Drive dan/atau post IG).
+                </div>
               </div>
             ))}
           </div>

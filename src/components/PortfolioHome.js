@@ -579,6 +579,44 @@ export default function PortfolioHome({ isAdmin = false, portfolio = null }) {
                       ? 'pf-span-tall'
                       : 'pf-span-std';
                 const tagText = `SAMPLE · ${String(idx + 1).padStart(2, '0')}`;
+                if (work.source === 'instagram' && work.embedUrl) {
+                  return (
+                    <div
+                      key={work.id}
+                      ref={(el) => {
+                        workCardRefs.current[idx] = el;
+                      }}
+                      className={`pf-gallery-print ${spanClass}`}
+                    >
+                      <div className="pf-print-mat">
+                        <div className="pf-print-img-wrap pf-print-ig-wrap">
+                          <iframe
+                            src={work.embedUrl}
+                            title={work.title}
+                            className="pf-work-ig-iframe"
+                            scrolling="no"
+                            loading="lazy"
+                            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
+                            referrerPolicy="strict-origin-when-cross-origin"
+                          />
+                        </div>
+                      </div>
+                      <div className="pf-print-caption">
+                        <span className="pf-print-name">{work.title}</span>
+                        <a
+                          href={work.watchUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="pf-print-loc"
+                          style={{ textDecoration: 'underline' }}
+                        >
+                          Open on IG &rarr;
+                        </a>
+                      </div>
+                    </div>
+                  );
+                }
+
                 return (
                   <button
                     key={work.id}

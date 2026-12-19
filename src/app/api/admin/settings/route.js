@@ -7,7 +7,9 @@ import { DEFAULT_BANK_INFO, getStudioSettingsData, normalizeBankAccounts } from 
 import {
   extractDriveFolderId,
   extractInstagramReel,
+  MAX_WORKS_IG_POSTS,
   normalizePortfolioSettings,
+  parseWorkCategoryLines,
 } from '@/lib/portfolioSettings';
 
 async function isAuthorized(request) {
@@ -19,20 +21,31 @@ function validatePortfolioPayload(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const rawWorks = src.worksFolders && typeof src.worksFolders === 'object' ? src.worksFolders : {};
 
-  const folderChecks = [
+  // Hero and 35mm Film Roll strictly require Google Drive folder links
+  const strictDriveChecks = [
     ['Folder Hero', src.heroSlidesFolder],
-    ['Folder Wedding', rawWorks.Wedding],
-    ['Folder Prewedding', rawWorks.Prewedding],
-    ['Folder Graduation', rawWorks.Graduation],
-    ['Folder Studio', rawWorks.Studio],
     ['Folder Rol Film 35mm', src.filmRollFolder],
   ];
 
-  for (const [label, value] of folderChecks) {
+  for (const [label, value] of strictDriveChecks) {
     const trimmed = String(value || '').trim();
     if (trimmed && !extractDriveFolderId(trimmed)) {
-      return `${label} harus berupa link folder Google Drive atau ID folder yang valid.`;
+      return `${label} wajib berupa link folder Google Drive atau ID folder yang valid.`;
     }
+  }
+
+  // Works categories accept Google Drive folder links and/or Instagram post links (max 6 IG total)
+  let totalWorksIg = 0;
+  for (const cat of ['Wedding', 'Prewedding', 'Graduation', 'Studio']) {
+    const parsed = parseWorkCategoryLines(rawWorks[cat]);
+    if (parsed.invalidLines.length > 0) {
+      return `Works ${cat} berisi link tidak valid: "${parsed.invalidLines[0]}". Gunakan link folder Google Drive atau link post Instagram.`;
+    }
+    totalWorksIg += parsed.instagramPosts.length;
+  }
+
+  if (totalWorksIg > MAX_WORKS_IG_POSTS) {
+    return `Maksimal ${MAX_WORKS_IG_POSTS} link Instagram di seluruh kategori Works agar halaman tetap ringan di HP (saat ini ${totalWorksIg}).`;
   }
 
   const reelLines = Array.isArray(src.instagramReels)

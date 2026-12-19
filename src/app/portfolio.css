@@ -535,6 +535,24 @@
   position: relative;
 }
 
+.pf-print-ig-wrap {
+  background: var(--pf-navy-deep);
+}
+
+/* Crop away Instagram post header, bottom likes bar, and scrollbar inside Works print */
+.pf-work-ig-iframe {
+  position: absolute;
+  top: -62px;
+  left: 50%;
+  width: 112%;
+  height: calc(100% + 220px);
+  transform: translateX(-50%);
+  border: 0;
+  display: block;
+  background: var(--pf-navy-deep);
+  overflow: hidden;
+}
+
 /* Inner photo layer glides visibly inside each white-matted frame on scroll */
 .pf-photo-parallax-inner {
   position: absolute;

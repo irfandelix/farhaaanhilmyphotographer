@@ -3,6 +3,8 @@ import { PORTFOLIO_WORKS, STORY_DATA, STUDIO_PROFILE } from '../data/portfolioDa
 const DRIVE_ID_REGEX = /^[a-zA-Z0-9_-]{10,128}$/;
 const LAYOUT_PATTERN = ['wide', 'tall', 'tall', 'wide', 'standard', 'standard'];
 
+export const MAX_WORKS_IG_POSTS = 6;
+
 export const DEFAULT_PORTFOLIO_SETTINGS = {
   heroSlidesFolder: '',
   worksFolders: {
@@ -58,12 +60,58 @@ export function extractInstagramReel(rawUrl) {
     const code = match[2];
     return {
       code,
+      kind,
       watchUrl: `https://www.instagram.com/${kind}/${code}/`,
       embedUrl: `https://www.instagram.com/${kind}/${code}/embed/`,
     };
   } catch {
     return null;
   }
+}
+
+export function parseWorkCategoryLines(rawValue) {
+  const lines = String(rawValue || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const driveFolderIds = [];
+  const instagramPosts = [];
+  const invalidLines = [];
+  const seenFolders = new Set();
+  const seenCodes = new Set();
+
+  for (const line of lines) {
+    const folderId = extractDriveFolderId(line);
+    if (folderId) {
+      if (!seenFolders.has(folderId)) {
+        seenFolders.add(folderId);
+        driveFolderIds.push(folderId);
+      }
+      continue;
+    }
+
+    const ig = extractInstagramReel(line);
+    if (ig) {
+      if (!seenCodes.has(ig.code)) {
+        seenCodes.add(ig.code);
+        instagramPosts.push(ig);
+      }
+      continue;
+    }
+
+    invalidLines.push(line);
+  }
+
+  return { driveFolderIds, instagramPosts, invalidLines };
+}
+
+function normalizeWorkLinesText(rawValue) {
+  const lines = String(rawValue || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return lines.join('\n');
 }
 
 export function normalizePortfolioSettings(raw) {
@@ -89,10 +137,10 @@ export function normalizePortfolioSettings(raw) {
   return {
     heroSlidesFolder: String(src.heroSlidesFolder || '').trim(),
     worksFolders: {
-      Wedding: String(rawWorks.Wedding || '').trim(),
-      Prewedding: String(rawWorks.Prewedding || '').trim(),
-      Graduation: String(rawWorks.Graduation || '').trim(),
-      Studio: String(rawWorks.Studio || '').trim(),
+      Wedding: normalizeWorkLinesText(rawWorks.Wedding),
+      Prewedding: normalizeWorkLinesText(rawWorks.Prewedding),
+      Graduation: normalizeWorkLinesText(rawWorks.Graduation),
+      Studio: normalizeWorkLinesText(rawWorks.Studio),
     },
     filmRollFolder: String(src.filmRollFolder || '').trim(),
     instagramReels: instagramReels.slice(0, 12),
@@ -148,17 +196,26 @@ function inferLayout(file, index) {
 export async function loadLivePortfolioData(rawPortfolioSettings) {
   const cfg = normalizePortfolioSettings(rawPortfolioSettings);
 
-  const [heroFiles, weddingFiles, preweddingFiles, graduationFiles, studioFiles, filmFiles] =
-    await Promise.all([
-      fetchDriveFolderImages(cfg.heroSlidesFolder, 4),
-      fetchDriveFolderImages(cfg.worksFolders.Wedding, 12),
-      fetchDriveFolderImages(cfg.worksFolders.Prewedding, 12),
-      fetchDriveFolderImages(cfg.worksFolders.Graduation, 12),
-      fetchDriveFolderImages(cfg.worksFolders.Studio, 12),
-      fetchDriveFolderImages(cfg.filmRollFolder, 10),
-    ]);
+  const categories = ['Wedding', 'Prewedding', 'Graduation', 'Studio'];
+  const parsedWorksByCat = Object.fromEntries(
+    categories.map((cat) => [cat, parseWorkCategoryLines(cfg.worksFolders[cat])])
+  );
 
-  // Build Hero Left & Right slides (from Hero Slides folder, or fallback to defaults)
+  // Collect all unique Drive folders across categories to fetch in parallel
+  const [heroFiles, filmFiles, ...categoryDriveResults] = await Promise.all([
+    fetchDriveFolderImages(cfg.heroSlidesFolder, 4),
+    fetchDriveFolderImages(cfg.filmRollFolder, 10),
+    ...categories.map(async (cat) => {
+      const folderIds = parsedWorksByCat[cat].driveFolderIds;
+      if (folderIds.length === 0) return [];
+      const lists = await Promise.all(
+        folderIds.map((fid) => fetchDriveFolderImages(fid, 12))
+      );
+      return lists.flat().slice(0, 16);
+    }),
+  ]);
+
+  // Build Hero Left & Right slides (strictly from Google Drive Hero folder, or fallback)
   const heroLeft = heroFiles[0]
     ? {
         id: `hero-drive-${heroFiles[0].id}`,
@@ -203,34 +260,50 @@ export async function loadLivePortfolioData(rawPortfolioSettings) {
         moodClass: 'pf-hero-mood-right',
       };
 
-  // Build Works list (use live Drive folders if any category has files; otherwise keep sample frames)
-  const categoryBuckets = [
-    ['Wedding', weddingFiles],
-    ['Prewedding', preweddingFiles],
-    ['Graduation', graduationFiles],
-    ['Studio', studioFiles],
-  ];
-
+  // Build Works list (Google Drive folders + capped Instagram post embeds)
   const liveWorks = [];
   let workCounter = 0;
-  for (const [category, files] of categoryBuckets) {
-    files.forEach((file, idx) => {
+  let igWorksCount = 0;
+
+  categories.forEach((category, catIdx) => {
+    const driveFiles = categoryDriveResults[catIdx] || [];
+    driveFiles.forEach((file, idx) => {
       liveWorks.push({
         id: `drive-${category.toLowerCase()}-${file.id}`,
+        source: 'drive',
         title: cleanTitleFromFilename(file.name, `${category} Session ${idx + 1}`),
         category,
         location: STUDIO_PROFILE.location,
-        time: `${String((7 + (workCounter * 2)) % 24).padStart(2, '0')}.00`,
+        time: `${String((7 + workCounter * 2) % 24).padStart(2, '0')}.00`,
         layout: inferLayout(file, workCounter),
         src: driveCdnImageUrl(file.id, 1400),
       });
       workCounter += 1;
     });
-  }
+
+    const igPosts = parsedWorksByCat[category].instagramPosts || [];
+    igPosts.forEach((ig, idx) => {
+      if (igWorksCount >= MAX_WORKS_IG_POSTS) return;
+      liveWorks.push({
+        id: `ig-${category.toLowerCase()}-${ig.code}`,
+        source: 'instagram',
+        title: `${category} Highlight ${String(idx + 1).padStart(2, '0')}`,
+        category,
+        location: STUDIO_PROFILE.instagramHandle,
+        time: `${String((9 + workCounter * 2) % 24).padStart(2, '0')}.00`,
+        layout: 'tall',
+        src: '',
+        embedUrl: ig.embedUrl,
+        watchUrl: ig.watchUrl,
+      });
+      workCounter += 1;
+      igWorksCount += 1;
+    });
+  });
 
   const works = liveWorks.length > 0 ? liveWorks : PORTFOLIO_WORKS;
 
-  // Build 35mm Film Strip frames
+  // Build 35mm Film Strip frames (strictly Google Drive)
   const filmFrames =
     filmFiles.length > 0
       ? filmFiles.map((file, idx) => ({
