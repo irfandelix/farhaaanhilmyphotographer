@@ -435,7 +435,7 @@ export default function PortfolioHome({ isAdmin = false, portfolio = null }) {
             {/* Slide 1 (Kiri): Featured Session */}
             <div className="pf-hero-slide pf-hero-slide-photo">
               <div className={`pf-hero-slide-inner ${heroSlide !== 0 ? 'pf-hero-slide-dim' : ''}`}>
-                <div className={`pf-hero-photo-blend ${heroLeftSlide.style?.fit === 'contain' ? 'pf-hero-photo-contain' : ''}`}>
+                <div className={`pf-hero-photo-blend ${heroLeftSlide.style?.fit === 'contain' ? 'pf-hero-photo-contain' : 'pf-hero-blend-right'}`}>
                   <EditorialPhoto
                     src={heroLeftSlide.src}
                     alt={heroLeftSlide.alt}
@@ -488,7 +488,7 @@ export default function PortfolioHome({ isAdmin = false, portfolio = null }) {
             {/* Slide 3 (Kanan): Highlight Work */}
             <div className="pf-hero-slide pf-hero-slide-photo">
               <div className={`pf-hero-slide-inner ${heroSlide !== 2 ? 'pf-hero-slide-dim' : ''}`}>
-                <div className={`pf-hero-photo-blend ${heroRightSlide.style?.fit === 'contain' ? 'pf-hero-photo-contain' : ''}`}>
+                <div className={`pf-hero-photo-blend ${heroRightSlide.style?.fit === 'contain' ? 'pf-hero-photo-contain' : 'pf-hero-blend-left'}`}>
                   <EditorialPhoto
                     src={heroRightSlide.src}
                     alt={heroRightSlide.alt}

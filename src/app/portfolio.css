@@ -182,23 +182,41 @@
 .pf-hero-photo-blend {
   position: absolute;
   inset: 0;
+}
+
+/* Slide Kiri (01/03): hanya memudar di tepi KANAN (sisi yang bertemu halaman utama tengah) */
+.pf-hero-blend-right {
   -webkit-mask-image: linear-gradient(
     to right,
-    transparent 0%,
-    rgba(0, 0, 0, 0.7) 14%,
-    #000000 26%,
-    #000000 74%,
-    rgba(0, 0, 0, 0.7) 86%,
+    #000000 0%,
+    #000000 76%,
+    rgba(0, 0, 0, 0.72) 88%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to right,
-    transparent 0%,
-    rgba(0, 0, 0, 0.7) 14%,
-    #000000 26%,
-    #000000 74%,
-    rgba(0, 0, 0, 0.7) 86%,
+    #000000 0%,
+    #000000 76%,
+    rgba(0, 0, 0, 0.72) 88%,
     transparent 100%
+  );
+}
+
+/* Slide Kanan (03/03): hanya memudar di tepi KIRI (sisi yang bertemu halaman utama tengah) */
+.pf-hero-blend-left {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.72) 12%,
+    #000000 24%,
+    #000000 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.72) 12%,
+    #000000 24%,
+    #000000 100%
   );
 }
 
